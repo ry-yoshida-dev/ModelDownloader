@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T09:08:31.912256Z"
+exclude-newer = "2026-12-19T09:46:09.757647Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -371,7 +371,7 @@ wheels = [
 [[package]]
 name = "license-kit"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/License.git#edb1334a01a890dad6462d7fa2c01ab08a29a6df" }
+source = { git = "https://github.com/ry-yoshida-dev/License.git#42a511b047c023b5843375c31d9d5eea01c1ed4d" }
 
 [[package]]
 name = "model-downloader"

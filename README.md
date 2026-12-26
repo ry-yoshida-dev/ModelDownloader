@@ -34,9 +34,9 @@ Declare weights with an original source and a mirror:
 
 ```python
 from file_downloader import HuggingFaceSource, RemoteFile, UrlSource
-from license_kit import License
+from license_kit import License, WorkOrigin
 
-from model_downloader import ModelOrigin, ModelWeights, WeightFormat
+from model_downloader import ModelWeights, WeightFormat
 
 RTMPOSE_M = ModelWeights(
     name="rtmpose-m-body7-256x192",
@@ -50,7 +50,7 @@ RTMPOSE_M = ModelWeights(
     ),
     weight_format=WeightFormat.ONNX,
     license=License.APACHE_2_0.definition,
-    origin=ModelOrigin(authors="OpenMMLab", project_url="https://github.com/open-mmlab/mmpose"),
+    origin=WorkOrigin(authors="OpenMMLab", project_url="https://github.com/open-mmlab/mmpose"),
 )
 ```
 
@@ -66,9 +66,7 @@ weights = CATALOG.get("rtmpose-m-body7-256x192")  # UnknownModelError lists the 
 Download for a commercial product, refusing pickles altogether:
 
 ```python
-from license_kit import IntendedUse
-
-from license_kit import UsePolicy
+from license_kit import IntendedUse, UsePolicy
 
 from model_downloader import FormatPolicy, ModelDownloader, WeightFormat
 

@@ -12,7 +12,7 @@ policies, and mirroring them.
 | [model_weights.py](./model_weights.py) | `ModelWeights`: name, remote file, companion files, format, licensing, and origin of published weights. |
 | [model_catalog.py](./model_catalog.py) | `ModelCatalog`: weights looked up by unique name. |
 | [weight_format.py](./weight_format.py) | `WeightFormat`: serialization formats and whether loading runs code. |
-| [model_origin.py](./model_origin.py) | `ModelOrigin`: authors, project page, and paper to credit. |
+| [model_origin.py](./model_origin.py) | `ModelOrigin`: the name this package first gave `license_kit.WorkOrigin`, the authors, project page, and paper to credit. |
 | [format_policy.py](./format_policy.py) | `FormatPolicy`: allowed formats, and the pickle scan run after download. |
 | [downloader.py](./downloader.py) | `ModelDownloader`: checks the format and a `license_kit.UsePolicy`, downloads with a `FileDownloader`, and scans the result. |
 | [downloaded_model.py](./downloaded_model.py) | `DownloadedModel`: local files and the assessment of their use. |

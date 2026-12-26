@@ -3,9 +3,8 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from file_downloader import RemoteFile
-from license_kit import LicenseExpression
+from license_kit import LicenseExpression, WorkOrigin
 
-from .model_origin import ModelOrigin
 from .weight_format import WeightFormat
 
 
@@ -27,7 +26,7 @@ class ModelWeights:
         Serialization format of the weight file, or of its archive member when it is an archive.
     license : LicenseExpression
         Licensing of the weights, which may differ from that of the code that trained them.
-    origin : ModelOrigin
+    origin : license_kit.WorkOrigin
         Authors and project page, credited by attribution obligations.
     companions : tuple[RemoteFile, ...]
         Data files the weights need, such as a model configuration or a Caffe prototxt; they must not be formats whose
@@ -43,7 +42,7 @@ class ModelWeights:
     file: RemoteFile
     weight_format: WeightFormat
     license: LicenseExpression
-    origin: ModelOrigin
+    origin: WorkOrigin
     companions: tuple[RemoteFile, ...] = ()
     NAME_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"[a-z0-9][a-z0-9._-]*")
 

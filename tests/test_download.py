@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from conftest import make_weights
 from file_downloader import FileDownloader
-from license_kit import IntendedUse, License, Permission, UsePolicy, UseRestrictionError
+from license_kit import IntendedUse, License, Permission, UsePolicy, UseRestrictionError, WorkOrigin
 
 from model_downloader import (
     DownloadedModel,
@@ -89,13 +89,8 @@ def test_weights_files_need_distinct_names(published: Path) -> None:
         make_weights(published / "model.onnx", companions=(published / "model.onnx",))
 
 
-@pytest.mark.parametrize(
-    ("authors", "project_url", "paper_url"),
-    [(" ", "https://a.org", None), ("A", "a.org", None), ("A", "https://a.org", "ftp://a.org/p")],
-)
-def test_origin_validation(authors: str, project_url: str, paper_url: str | None) -> None:
-    with pytest.raises(ValueError):
-        ModelOrigin(authors=authors, project_url=project_url, paper_url=paper_url)
+def test_model_origin_is_the_work_origin_of_license_kit() -> None:
+    assert ModelOrigin is WorkOrigin
 
 
 def test_catalog_lookup(published: Path) -> None:
