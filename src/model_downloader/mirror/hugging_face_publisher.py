@@ -31,7 +31,8 @@ class HuggingFacePublisher:
     file_downloader : FileDownloader
         Obtains the files to upload, verified against their digests; archives are uploaded as they are.
     hub_settings : HubSettings
-        Token and endpoint the mirror is published with; by default the stored ``hf auth login`` token.
+        Token and endpoint the mirror is published with; by default ``HF_TOKEN``, else the stored
+        ``hf auth login`` token.
     is_private : bool
         Whether a repository created for a mirror is private; existing repositories keep their visibility.
     accepted_permissions : frozenset[Permission]

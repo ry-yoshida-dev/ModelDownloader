@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T09:05:02.616998Z"
+exclude-newer = "2026-12-19T09:08:31.912256Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -120,7 +120,7 @@ wheels = [
 [[package]]
 name = "file-downloader"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/FileDownloader.git#c9c695fa278b99d59859eb8ca48d878d7f6e3bbd" }
+source = { git = "https://github.com/ry-yoshida-dev/FileDownloader.git#007f350997e1e6ae9c086e6efe8417fc021f50a1" }
 dependencies = [
     { name = "filelock" },
     { name = "hugging-face-account" },
@@ -220,7 +220,7 @@ wheels = [
 [[package]]
 name = "hugging-face-account"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/HuggingFaceAccount.git#ea0c2dbce9526f8fdd300a77e0390fc8c894606a" }
+source = { git = "https://github.com/ry-yoshida-dev/HuggingFaceAccount.git#efe2ab64225e303b2f0dcb63dd0039aadf3e5b3a" }
 dependencies = [
     { name = "httpx2" },
     { name = "huggingface-hub" },

@@ -100,7 +100,7 @@ from model_downloader import HuggingFacePublisher
 
 from hugging_face_account import HubSettings
 
-publisher = HuggingFacePublisher(hub_settings=HubSettings())  # the stored `hf auth login` token
+publisher = HuggingFacePublisher(hub_settings=HubSettings())  # HF_TOKEN, else the stored `hf auth login` token
 plan = publisher.plan(RTMPOSE_M, "owner/rtmpose-mirror", license_file=Path("LICENSE"))
 print(plan.model_card)
 mirrors = publisher.publish(plan)  # filename -> HuggingFaceSource pinned to the commit
