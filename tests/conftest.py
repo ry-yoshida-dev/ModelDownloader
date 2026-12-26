@@ -5,10 +5,10 @@ import pytest
 from file_downloader import CacheDirectory, FileDownloader, RemoteFile
 from huggingface_hub import constants
 from huggingface_hub.utils import _auth  # pyright: ignore[reportPrivateUsage]
-from license_kit import License, LicenseExpression
+from license_kit import DatasetTerms, License, LicenseExpression, WorkOrigin
 from local_source import LocalSource
 
-from model_downloader import ModelOrigin, ModelWeights, WeightFormat
+from model_downloader import ModelWeights, WeightFormat
 
 TOKEN_VARIABLES: tuple[str, ...] = ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HF_OIDC_RESOURCE", "HF_OIDC_ID_TOKEN")
 
@@ -47,20 +47,22 @@ def local_file(path: Path) -> RemoteFile:
 
 def make_weights(
     weight_file: Path,
-    license: LicenseExpression = License.APACHE_2_0.definition,
+    license: LicenseExpression = License.APACHE_2_0,
     weight_format: WeightFormat = WeightFormat.ONNX,
     companions: tuple[Path, ...] = (),
     name: str = "tiny-model",
+    training_datasets: tuple[DatasetTerms, ...] = (),
 ) -> ModelWeights:
     return ModelWeights(
         name=name,
         file=local_file(weight_file),
         weight_format=weight_format,
-        license=license,
-        origin=ModelOrigin(
+        weights_license=license,
+        origin=WorkOrigin(
             authors="Example Lab",
             project_url="https://example.com/project",
             paper_url="https://arxiv.org/abs/0000.0000",
         ),
         companions=tuple(local_file(path) for path in companions),
+        training_datasets=training_datasets,
     )

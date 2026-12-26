@@ -8,16 +8,18 @@ from .errors import (
     UnsafePickleError,
 )
 from .format_policy import FormatPolicy
+from .hub_snapshot import HubSnapshot
 from .mirror import HuggingFaceLicense, HuggingFacePublisher, MirrorPlan, ModelCard
 from .model_catalog import ModelCatalog
-from .model_origin import ModelOrigin
 from .model_weights import ModelWeights
 from .pickle_scan import PickleGlobals, PickleScanner
+from .snapshot_file import SnapshotFile
 from .weight_format import WeightFormat
 
 __all__: list[str] = [
     "DownloadedModel",
     "FormatPolicy",
+    "HubSnapshot",
     "HuggingFaceLicense",
     "HuggingFacePublisher",
     "MirrorConflictError",
@@ -25,10 +27,10 @@ __all__: list[str] = [
     "ModelCard",
     "ModelCatalog",
     "ModelDownloader",
-    "ModelOrigin",
     "ModelWeights",
     "PickleGlobals",
     "PickleScanner",
+    "SnapshotFile",
     "UnfulfillableObligationError",
     "UnknownModelError",
     "UnsafeFormatError",

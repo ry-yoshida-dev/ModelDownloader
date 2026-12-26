@@ -19,7 +19,8 @@ class ModelCard:
         weights : ModelWeights
             Mirrored weights.
         assessment : UseAssessment
-            Assessment of redistributing them.
+            Assessment of redistributing them under ``weights.license``, the weights license combined with the terms
+            of their training datasets, whose licenses the card lists.
         is_notice_included : bool
             Whether a ``NOTICE`` file is uploaded with the weights.
 
@@ -41,7 +42,11 @@ class ModelCard:
         for remote_file in weights.files:
             sources: str = "<br>".join(f"<{source.description}>" for source in remote_file.sources)
             lines.append(f"| `{remote_file.filename}` | `{remote_file.sha256}` | {sources} |")
-        lines += ["", f"The weights are in the {weights.weight_format.value} format.", "", "## License", ""]
+        lines += ["", f"The weights are in the {weights.weight_format.value} format.", ""]
+        if weights.training_datasets:
+            titles: str = ", ".join(dataset.definition.short_title for dataset in weights.training_datasets)
+            lines += [f"The weights were trained on datasets whose terms are part of the license below: {titles}.", ""]
+        lines += ["## License", ""]
         lines += [
             f"- {definition.title}" + (f": <{definition.url}>" if definition.url is not None else "")
             for definition in licenses

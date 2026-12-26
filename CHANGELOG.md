@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
+the API.
+
+## [0.2.0] - Unreleased
+
+### Added
+
+- `ModelWeights.training_datasets` declares the dataset terms the weights were trained on, and
+  `ModelWeights.license` combines them with the license of the weights; the mirror model card names them.
+- `HubSnapshot` and `SnapshotFile` declare weights stored as files of one pinned Hugging Face repository revision,
+  and `ModelWeights.from_hub_snapshot` builds the weights from them without repeating the repository or revision.
+  Downloading such weights returns the snapshot folder in `DownloadedModel.directory`, ready for `from_pretrained`.
+- `DownloadedModel.directory`, the folder to load the files from, and `DownloadedModel.weights`, the catalog entry
+  the files came from, or `None` for local files.
+- `ModelDownloader.resolve` takes a catalog name, a repository id of a catalog snapshot, or a local file or folder,
+  and returns a `DownloadedModel`. Local weights are checked against the licensing the caller declares, or
+  against `license_kit.UNDECLARED_LICENSE` when none is declared.
+- `ModelDownloader.assess` checks the use of catalog or declared weights without fetching anything, for weights
+  that run elsewhere.
+- `ModelCatalog.get` and lookups by the repository id of snapshot weights.
+- The release workflow and the CI `install` job, which installs the package from the package index.
+
+### Changed
+
+- **Breaking:** `ModelDownloader` is built from a configuration section: `hub_settings` holds the token source,
+  endpoint, cache, and offline mode of every download and replaces the Hub settings of `file_downloader`.
+- **Breaking:** `ModelWeights.license` is renamed to `weights_license`; `license` is now the combined licensing of
+  the weights and their training datasets.
+- **Breaking:** `HuggingFacePublisher` takes `is_conditional_accepted` and `is_unspecified_accepted` instead of a
+  set of accepted permissions, following license-kit 0.3.0.
+- **Breaking:** requires license-kit 0.3.0, hugging-face-account 0.2.0, and file-downloader 0.2.0, installed from
+  the package index.
+
+### Removed
+
+- **Breaking:** the `ModelOrigin` alias; use `license_kit.WorkOrigin`.
+- **Breaking:** `ModelCatalog.of`; declare a module-level `ModelCatalog` and look weights up with `get` or
+  `ModelDownloader.resolve`.

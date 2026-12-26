@@ -7,8 +7,8 @@ import pytest
 from conftest import make_weights
 from fake_api import FakeApi
 from file_downloader import FileDownloader, HuggingFaceSource
-from hugging_face_account import AccessToken, GivenCredential, HubOfflineError, HubSettings
-from license_kit import License, LicenseDefinition, LicenseTerms, Permission, UseRestrictionError
+from hugging_face_account import AccessToken, HubOfflineError, HubSettings
+from license_kit import DatasetTerms, License, LicenseDefinition, LicenseTerms, Permission, UseRestrictionError
 
 from model_downloader import (
     HuggingFaceLicense,
@@ -24,7 +24,7 @@ from model_downloader import (
 def publisher(file_downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch) -> HuggingFacePublisher:
     monkeypatch.setattr(huggingface_hub, "HfApi", FakeApi)
     FakeApi.reset()
-    settings: HubSettings = HubSettings(credential=GivenCredential(AccessToken.parse("hf_given")))
+    settings: HubSettings = HubSettings().with_token(AccessToken.parse("hf_given"))
     return HuggingFacePublisher(file_downloader=file_downloader, hub_settings=settings, is_private=True)
 
 
@@ -57,10 +57,30 @@ def test_model_card_credits_origin_and_lists_files(publisher: HuggingFacePublish
 def test_non_commercial_weights_may_be_mirrored_with_their_license(
     publisher: HuggingFacePublisher, published: Path
 ) -> None:
-    weights: ModelWeights = make_weights(published / "model.onnx", license=License.CC_BY_NC_4_0.definition)
+    weights: ModelWeights = make_weights(published / "model.onnx", license=License.CC_BY_NC_4_0)
     plan: MirrorPlan = plan_for(publisher, published, weights)
     assert "license: cc-by-nc-4.0" in plan.model_card
     assert "attribution" in plan.model_card
+
+
+def test_model_card_names_the_training_datasets_and_their_terms(
+    publisher: HuggingFacePublisher, published: Path
+) -> None:
+    weights: ModelWeights = make_weights(published / "model.onnx", training_datasets=(DatasetTerms.COCO,))
+    plan: MirrorPlan = plan_for(publisher, published, weights)
+    assert plan.model_card.startswith("---\nlicense: other\nlicense_name: Apache 2.0 AND COCO terms\n")
+    assert "trained on datasets whose terms are part of the license below: COCO terms." in plan.model_card
+    assert DatasetTerms.COCO.definition in plan.assessment.licenses
+
+
+def test_weights_trained_on_imagenet_are_mirrored_only_when_unspecified_is_accepted(
+    publisher: HuggingFacePublisher, published: Path
+) -> None:
+    weights: ModelWeights = make_weights(published / "model.onnx", training_datasets=(DatasetTerms.IMAGENET_1K,))
+    with pytest.raises(UseRestrictionError, match="ImageNet-1K terms unspecified"):
+        plan_for(publisher, published, weights)
+    accepting: HuggingFacePublisher = dataclasses.replace(publisher, is_unspecified_accepted=True)
+    assert plan_for(accepting, published, weights).assessment.permission is Permission.UNSPECIFIED
 
 
 def test_weights_that_may_not_be_redistributed_are_refused(publisher: HuggingFacePublisher, published: Path) -> None:
@@ -69,7 +89,7 @@ def test_weights_that_may_not_be_redistributed_are_refused(publisher: HuggingFac
 
 
 def test_obligations_a_mirror_cannot_fulfill_are_refused(publisher: HuggingFacePublisher, published: Path) -> None:
-    weights: ModelWeights = make_weights(published / "model.onnx", license=License.AGPL_3_0_ONLY.definition)
+    weights: ModelWeights = make_weights(published / "model.onnx", license=License.AGPL_3_0_ONLY)
     with pytest.raises(UnfulfillableObligationError, match="source_disclosure"):
         plan_for(publisher, published, weights)
 

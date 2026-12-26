@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from file_downloader import FileDownloader, HuggingFaceSource
 from hugging_face_account import HubSettings, RepositoryId
-from license_kit import IntendedUse, Obligation, Permission, UseAssessment, UsePolicy
+from license_kit import IntendedUse, Obligation, UseAssessment, UsePolicy
 
 from ..errors import MirrorConflictError, UnfulfillableObligationError
 from ..model_weights import ModelWeights
@@ -35,14 +35,19 @@ class HuggingFacePublisher:
         ``hf auth login`` token.
     is_private : bool
         Whether a repository created for a mirror is private; existing repositories keep their visibility.
-    accepted_permissions : frozenset[Permission]
-        Permissions of redistribution under which a mirror is published; only plainly allowed ones by default.
+    is_conditional_accepted : bool
+        Whether a mirror is published when redistribution is permitted only under further conditions of the license
+        text, to be confirmed against it.
+    is_unspecified_accepted : bool
+        Whether a mirror is published when the terms leave redistribution unsettled, to be confirmed with the rights
+        holders.
     """
 
     file_downloader: FileDownloader = field(default_factory=FileDownloader)
     hub_settings: HubSettings = field(default_factory=HubSettings)
     is_private: bool = False
-    accepted_permissions: frozenset[Permission] = frozenset({Permission.ALLOWED})
+    is_conditional_accepted: bool = False
+    is_unspecified_accepted: bool = False
     REDISTRIBUTION: ClassVar[IntendedUse] = IntendedUse(
         is_commercial=False,
         is_research_only=False,
@@ -97,7 +102,11 @@ class HuggingFacePublisher:
         for path in (license_file, notice_file):
             if path is not None and not path.is_file():
                 raise ValueError(f"{path} is not a file.")
-        policy: UsePolicy = UsePolicy(intended_use=self.REDISTRIBUTION, accepted_permissions=self.accepted_permissions)
+        policy: UsePolicy = UsePolicy(
+            intended_use=self.REDISTRIBUTION,
+            is_conditional_accepted=self.is_conditional_accepted,
+            is_unspecified_accepted=self.is_unspecified_accepted,
+        )
         assessment: UseAssessment = policy.check(weights.license, weights.name)
         unfulfilled: frozenset[Obligation] = (
             frozenset(requirement.obligation for requirement in assessment.requirements) - self.FULFILLED_OBLIGATIONS

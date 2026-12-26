@@ -14,11 +14,15 @@ class DownloadedModel:
     Attributes
     ----------
     path : Path
-        Local weight file, or its archive member.
+        Local weight file, its archive member, or the folder of local weights given as a folder.
     companion_paths : tuple[Path, ...]
         Local companion files, in the order the weights list them.
-    weights : ModelWeights
-        Declaration the files were downloaded from.
+    directory : Path
+        Folder to load the weights from: the snapshot folder of weights declared from a `HubSnapshot`, which holds
+        every file at its repository path, the folder of local weights given as a folder, otherwise the folder of
+        ``path``.
+    weights : ModelWeights | None
+        Declaration the files were downloaded from, or ``None`` for local weights.
     assessment : UseAssessment | None
         Assessment of the intended use, whose requirements the application must fulfill, or ``None`` when no license
         policy was given.
@@ -26,5 +30,6 @@ class DownloadedModel:
 
     path: Path
     companion_paths: tuple[Path, ...]
-    weights: ModelWeights
+    directory: Path
+    weights: ModelWeights | None
     assessment: UseAssessment | None

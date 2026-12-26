@@ -1,6 +1,5 @@
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Self
 
 from .errors import UnknownModelError
 from .model_weights import ModelWeights
@@ -11,6 +10,9 @@ class ModelCatalog:
     """
     The weights a package offers, looked up by name, as task packages declare them.
 
+    Weights declared from a Hub snapshot are also found by their repository id, such as ``"PekingU/rtdetr_r18vd"``,
+    so that settings naming a Hub repository find its declaration.
+
     Attributes
     ----------
     weights : tuple[ModelWeights, ...]
@@ -19,59 +21,46 @@ class ModelCatalog:
     Raises
     ------
     ValueError
-        If two weights share a name.
+        If two weights share a name or a snapshot repository, or a repository id is the name of other weights.
     """
 
     weights: tuple[ModelWeights, ...]
-    _by_name: dict[str, ModelWeights] = field(init=False, repr=False, compare=False)
+    _by_key: dict[str, ModelWeights] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        by_name: dict[str, ModelWeights] = {}
+        by_key: dict[str, ModelWeights] = {}
         for weights in self.weights:
-            if weights.name in by_name:
-                raise ValueError(f"the catalog lists {weights.name!r} twice.")
-            by_name[weights.name] = weights
-        object.__setattr__(self, "_by_name", by_name)
+            keys: tuple[str, ...] = (
+                (weights.name,) if weights.snapshot is None else (weights.name, weights.snapshot.repository_id)
+            )
+            for key in keys:
+                if key in by_key:
+                    raise ValueError(f"the catalog lists {key!r} twice.")
+                by_key[key] = weights
+        object.__setattr__(self, "_by_key", by_key)
 
-    @classmethod
-    def of(cls, weights: Iterable[ModelWeights]) -> Self:
+    def get(self, key: str) -> ModelWeights:
         """
-        Build a catalog from any iterable of weights, such as the values of an Enum.
+        Weights of a name or of a snapshot repository.
 
         Parameters
         ----------
-        weights : Iterable[ModelWeights]
-            Weights to list.
-
-        Returns
-        -------
-        ModelCatalog
-            Catalog of the weights.
-        """
-        return cls(tuple(weights))
-
-    def get(self, name: str) -> ModelWeights:
-        """
-        Weights of a name.
-
-        Parameters
-        ----------
-        name : str
-            Name of the weights.
+        key : str
+            Name of the weights, or repository id of weights declared from a Hub snapshot.
 
         Returns
         -------
         ModelWeights
-            Weights of that name.
+            Weights of that key.
 
         Raises
         ------
         UnknownModelError
-            If the catalog has no weights of that name; the error lists the names it has.
+            If the catalog has no weights of that key; the error lists the names it has.
         """
-        found: ModelWeights | None = self._by_name.get(name)
+        found: ModelWeights | None = self._by_key.get(key)
         if found is None:
-            raise UnknownModelError(name, self.names)
+            raise UnknownModelError(key, self.names)
         return found
 
     @property
@@ -84,7 +73,7 @@ class ModelCatalog:
         tuple[str, ...]
             Sorted names.
         """
-        return tuple(sorted(self._by_name))
+        return tuple(sorted(weights.name for weights in self.weights))
 
     def __iter__(self) -> Iterator[ModelWeights]:
         return iter(self.weights)
@@ -92,5 +81,5 @@ class ModelCatalog:
     def __len__(self) -> int:
         return len(self.weights)
 
-    def __contains__(self, name: object) -> bool:
-        return name in self._by_name
+    def __contains__(self, key: object) -> bool:
+        return key in self._by_key
