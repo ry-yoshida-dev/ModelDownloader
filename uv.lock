@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T13:24:20.447548Z"
+exclude-newer = "2026-12-19T13:24:20.886743Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -405,7 +405,7 @@ wheels = [
 
 [[package]]
 name = "model-downloader"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "file-downloader" },
