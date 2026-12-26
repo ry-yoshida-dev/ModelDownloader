@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-downloader"
+version = "0.1.0"
+authors = [
+    { name = "Ryuto Yoshida" },
+]
+description = "Downloads model weights declared with their format, license, and origin, refusing uses their licenses do not permit, and publishes mirrors."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = [
+    "file-downloader @ git+https://github.com/ry-yoshida-dev/FileDownloader.git",
+    "huggingface-hub>=2.0",
+    "hugging-face-account @ git+https://github.com/ry-yoshida-dev/HuggingFaceAccount.git",
+    "license-kit @ git+https://github.com/ry-yoshida-dev/License.git",
+]
+
+[project.urls]
+Homepage = "https://github.com/ry-yoshida-dev/ModelDownloader"
+"Bug Tracker" = "https://github.com/ry-yoshida-dev/ModelDownloader/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "mypy>=1.13",
+    "basedpyright>=1.20",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+model_downloader = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+reportUnknownMemberType = false
+reportMissingTypeStubs = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "D", "ANN", "ISC001", "ISC002", "PGH003"]
+ignore = ["D100", "D104", "D105", "D200"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D100", "D101", "D102", "D103", "D104"]
+
+[tool.uv]
+exclude-newer = "7 days"
