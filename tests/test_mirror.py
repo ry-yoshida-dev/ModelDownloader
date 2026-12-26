@@ -94,6 +94,19 @@ def test_obligations_a_mirror_cannot_fulfill_are_refused(publisher: HuggingFaceP
         plan_for(publisher, published, weights)
 
 
+@pytest.mark.parametrize(
+    "license", [license for license in License if license.value.startswith(("MPL-", "LGPL-", "GPL-", "AGPL-"))]
+)
+def test_copyleft_software_licenses_are_refused_whatever_is_accepted(
+    publisher: HuggingFacePublisher, published: Path, license: License
+) -> None:
+    accepting: HuggingFacePublisher = dataclasses.replace(
+        publisher, is_conditional_accepted=True, is_unspecified_accepted=True
+    )
+    with pytest.raises(UnfulfillableObligationError, match="source_disclosure"):
+        plan_for(accepting, published, make_weights(published / "model.onnx", license=license))
+
+
 def test_plan_validation(publisher: HuggingFacePublisher, published: Path) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx")
     with pytest.raises(ValueError, match="repository id"):
@@ -108,8 +121,7 @@ def test_plan_validation(publisher: HuggingFacePublisher, published: Path) -> No
 @pytest.mark.parametrize(
     ("license", "expected"),
     [
-        (License.AGPL_3_0_ONLY.definition, ["license: agpl-3.0"]),
-        (License.GPL_3_0_OR_LATER.definition, ["license: gpl-3.0"]),
+        (License.CC_BY_SA_4_0.definition, ["license: cc-by-sa-4.0"]),
         (License.ODBL_1_0.definition, ["license: odbl"]),
     ],
 )

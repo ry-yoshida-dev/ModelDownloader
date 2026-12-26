@@ -6,6 +6,9 @@ from license_kit import LicenseDefinition
 class HuggingFaceLicense:
     """
     Maps SPDX identifiers to the license identifiers of Hugging Face model card metadata.
+
+    Copyleft software licenses are left out: they require disclosing the source, which a mirror cannot do, so
+    `HuggingFacePublisher.plan` refuses them before a model card is rendered.
     """
 
     IDENTIFIERS: ClassVar[dict[str, str]] = {
@@ -21,17 +24,6 @@ class HuggingFaceLicense:
         "CC-BY-NC-4.0": "cc-by-nc-4.0",
         "CC-BY-NC-SA-4.0": "cc-by-nc-sa-4.0",
         "CC-BY-NC-ND-4.0": "cc-by-nc-nd-4.0",
-        "MPL-2.0": "mpl-2.0",
-        "LGPL-2.1-only": "lgpl-2.1",
-        "LGPL-2.1-or-later": "lgpl-2.1",
-        "LGPL-3.0-only": "lgpl-3.0",
-        "LGPL-3.0-or-later": "lgpl-3.0",
-        "GPL-2.0-only": "gpl-2.0",
-        "GPL-2.0-or-later": "gpl-2.0",
-        "GPL-3.0-only": "gpl-3.0",
-        "GPL-3.0-or-later": "gpl-3.0",
-        "AGPL-3.0-only": "agpl-3.0",
-        "AGPL-3.0-or-later": "agpl-3.0",
         "ODbL-1.0": "odbl",
     }
 

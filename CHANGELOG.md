@@ -5,6 +5,14 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [Unreleased]
+
+### Removed
+
+- **Breaking:** the MPL, LGPL, GPL, and AGPL entries of `HuggingFaceLicense.IDENTIFIERS`. `HuggingFacePublisher.plan`
+  refuses these licenses before a model card is rendered, since a mirror cannot disclose the source;
+  `HuggingFaceLicense.metadata` called directly now gives `license: other` for them.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
