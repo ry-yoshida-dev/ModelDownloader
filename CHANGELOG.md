@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
 ### Added
 
 - `WeightsSettings`: name, license, revision and pickle permission of the weights a model loads, one `weights` section
