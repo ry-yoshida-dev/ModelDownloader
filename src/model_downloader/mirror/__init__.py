@@ -1,6 +1,6 @@
-from .hugging_face_license import HuggingFaceLicense
+from .hugging_face_license_mapper import HuggingFaceLicenseMapper
 from .hugging_face_publisher import HuggingFacePublisher
-from .model_card import ModelCard
+from .model_card_renderer import ModelCardRenderer
 from .plan import MirrorPlan
 
-__all__: list[str] = ["HuggingFaceLicense", "HuggingFacePublisher", "MirrorPlan", "ModelCard"]
+__all__: list[str] = ["HuggingFaceLicenseMapper", "HuggingFacePublisher", "MirrorPlan", "ModelCardRenderer"]

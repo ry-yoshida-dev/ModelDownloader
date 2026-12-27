@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from file_downloader import Sha256Digest
+from file_downloader import Sha256DigestValidator
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -33,6 +33,6 @@ class SnapshotFile:
         parts: tuple[str, ...] = PurePosixPath(self.path).parts
         if not self.path or self.path.startswith("/") or self.path.endswith("/") or {".", ".."} & set(parts):
             raise ValueError(f"path must be a relative path of the repository. got {self.path!r}")
-        Sha256Digest.validate(self.sha256)
+        Sha256DigestValidator.validate(self.sha256)
         if self.size_bytes is not None and self.size_bytes < 0:
             raise ValueError(f"size_bytes must not be negative. got {self.size_bytes}")

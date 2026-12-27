@@ -11,7 +11,7 @@ the API.
 
 - `WeightsSettings`: name, license, revision and pickle permission of the weights a model loads, one `weights` section
   for every task package.
-- `TransformersPublisher.weights` declares sharded weights, pickled ones, and tokenizers without `tokenizer.json`.
+- `TransformersWeightsFactory.weights` declares sharded weights, pickled ones, and tokenizers without `tokenizer.json`.
 - `TransformersFile` names the generation, processor and video processor configurations, and WordPiece vocabularies.
 - `ModelCatalog.license_of` decides the license of declared and undeclared weights.
 
@@ -25,6 +25,14 @@ the API.
 - **Breaking:** `TransformersLocation.is_pickle_allowed` replaces `weights`.
 - Every shard of pickled weights is scanned, not only the first file.
 - `ModelDownloader.resolve` refuses `revision` and `is_pickle_allowed`, which only `transformers` checkpoints have.
+- **Breaking:** classes named after an action or a value are named after what they do. The old names are gone:
+
+| Before | After |
+| ------ | ----- |
+| `TransformersPublisher` | `TransformersWeightsFactory` |
+| `ModelCard` | `ModelCardRenderer` |
+| `HuggingFaceLicense` | `HuggingFaceLicenseMapper` |
+| `PickleGlobals` | `SafePickleGlobals` |
 
 ## [0.4.0] - 2026-12-27
 

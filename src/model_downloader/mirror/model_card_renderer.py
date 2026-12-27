@@ -1,10 +1,10 @@
 from license_kit import LicenseDefinition, UseAssessment
 
 from ..model_weights import ModelWeights
-from .hugging_face_license import HuggingFaceLicense
+from .hugging_face_license_mapper import HuggingFaceLicenseMapper
 
 
-class ModelCard:
+class ModelCardRenderer:
     """
     Renders the ``README.md`` of a mirror repository: origin, files and digests, license, and obligations.
     """
@@ -30,7 +30,7 @@ class ModelCard:
             Markdown with Hugging Face metadata front matter.
         """
         licenses: list[LicenseDefinition] = sorted(assessment.licenses, key=lambda definition: definition.title)
-        lines: list[str] = ["---", *HuggingFaceLicense.metadata(licenses), "---", "", f"# {weights.name}", ""]
+        lines: list[str] = ["---", *HuggingFaceLicenseMapper.metadata(licenses), "---", "", f"# {weights.name}", ""]
         lines += [
             f"Unmodified mirror of model weights by {weights.origin.authors}, published at "
             + f"<{weights.origin.project_url}>.",

@@ -12,12 +12,12 @@ from model_downloader import (
     SnapshotFile,
     TransformersFile,
     TransformersLocation,
-    TransformersPublisher,
+    TransformersWeightsFactory,
     WeightFormat,
     WeightsSettings,
 )
 
-PUBLISHER: TransformersPublisher = TransformersPublisher(
+FACTORY: TransformersWeightsFactory = TransformersWeightsFactory(
     owner="owner",
     origin=WorkOrigin(authors="Example Lab", project_url="https://example.com"),
     weights_license=License.APACHE_2_0,
@@ -30,7 +30,7 @@ FILES: tuple[SnapshotFile, ...] = (
 
 @pytest.fixture
 def catalog() -> ModelCatalog:
-    return ModelCatalog((PUBLISHER.weights("tiny", REVISION, FILES),))
+    return ModelCatalog((FACTORY.weights("tiny", REVISION, FILES),))
 
 
 def test_publisher_declares_a_pinned_snapshot(catalog: ModelCatalog) -> None:
@@ -44,19 +44,19 @@ def test_publisher_declares_sharded_and_pickled_weights() -> None:
     shards: tuple[SnapshotFile, ...] = tuple(
         SnapshotFile(path=f"pytorch_model-0000{index}-of-00002.bin", sha256=digest(WEIGHTS)) for index in (1, 2)
     )
-    assert PUBLISHER.weights("tiny", REVISION, (*shards, config)).weight_format is WeightFormat.PICKLE
+    assert FACTORY.weights("tiny", REVISION, (*shards, config)).weight_format is WeightFormat.PICKLE
     sharded: SnapshotFile = SnapshotFile(path="model-00001-of-00001.safetensors", sha256=digest(WEIGHTS))
     index: SnapshotFile = SnapshotFile(path=TransformersFile.WEIGHTS_INDEX, sha256=digest(CONFIG))
-    assert PUBLISHER.weights("tiny", REVISION, (sharded, index)).weight_format is WeightFormat.SAFETENSORS
+    assert FACTORY.weights("tiny", REVISION, (sharded, index)).weight_format is WeightFormat.SAFETENSORS
 
 
 def test_publisher_refuses_other_files() -> None:
     with pytest.raises(ValueError, match="first file"):
-        PUBLISHER.weights("tiny", REVISION, FILES[::-1])
+        FACTORY.weights("tiny", REVISION, FILES[::-1])
     with pytest.raises(ValueError, match="notes.txt"):
-        PUBLISHER.weights("tiny", REVISION, (*FILES, SnapshotFile(path="notes.txt", sha256=digest(b""))))
+        FACTORY.weights("tiny", REVISION, (*FILES, SnapshotFile(path="notes.txt", sha256=digest(b""))))
     with pytest.raises(ValueError):
-        TransformersPublisher(owner="a/b", origin=PUBLISHER.origin, weights_license=License.MIT)
+        TransformersWeightsFactory(owner="a/b", origin=FACTORY.origin, weights_license=License.MIT)
 
 
 def test_catalog_checkpoint_loads_from_its_downloaded_folder(

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from file_downloader import HuggingFaceSource, RemoteFile
-from hugging_face_account import RepositoryId
+from hugging_face_account import RepositoryIdValidator
 
 from .snapshot_file import SnapshotFile
 
@@ -37,7 +37,7 @@ class HubSnapshot:
     files: tuple[SnapshotFile, ...]
 
     def __post_init__(self) -> None:
-        RepositoryId.validate(self.repository_id)
+        RepositoryIdValidator.validate(self.repository_id)
         if not self.revision.strip():
             raise ValueError("revision must not be blank.")
         if not self.files:

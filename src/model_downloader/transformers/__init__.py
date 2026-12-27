@@ -1,5 +1,5 @@
 from .file import TransformersFile
 from .location import TransformersLocation
-from .publisher import TransformersPublisher
+from .weights_factory import TransformersWeightsFactory
 
-__all__: list[str] = ["TransformersFile", "TransformersLocation", "TransformersPublisher"]
+__all__: list[str] = ["TransformersFile", "TransformersLocation", "TransformersWeightsFactory"]

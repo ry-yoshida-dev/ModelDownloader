@@ -11,7 +11,7 @@ from hugging_face_account import AccessToken, HubOfflineError, HubSettings
 from license_kit import DatasetTerms, License, LicenseDefinition, LicenseTerms, Permission, UseRestrictionError
 
 from model_downloader import (
-    HuggingFaceLicense,
+    HuggingFaceLicenseMapper,
     HuggingFacePublisher,
     MirrorConflictError,
     MirrorPlan,
@@ -126,14 +126,17 @@ def test_plan_validation(publisher: HuggingFacePublisher, published: Path) -> No
     ],
 )
 def test_hub_license_identifiers(license: LicenseDefinition, expected: list[str]) -> None:
-    assert HuggingFaceLicense.metadata([license]) == expected
+    assert HuggingFaceLicenseMapper.metadata([license]) == expected
 
 
 def test_unknown_and_combined_licenses_are_other() -> None:
     combined: list[LicenseDefinition] = [License.APACHE_2_0.definition, License.CC_BY_4_0.definition]
-    assert HuggingFaceLicense.metadata(combined)[:2] == ["license: other", "license_name: Apache 2.0 AND CC BY 4.0"]
+    assert HuggingFaceLicenseMapper.metadata(combined)[:2] == [
+        "license: other",
+        "license_name: Apache 2.0 AND CC BY 4.0",
+    ]
     custom: list[LicenseDefinition] = [dataclasses.replace(no_redistribution(), url="https://example.com/terms")]
-    assert HuggingFaceLicense.metadata(custom)[-1] == "license_link: https://example.com/terms"
+    assert HuggingFaceLicenseMapper.metadata(custom)[-1] == "license_link: https://example.com/terms"
 
 
 def test_publish_uploads_in_one_pinned_commit(publisher: HuggingFacePublisher, published: Path) -> None:

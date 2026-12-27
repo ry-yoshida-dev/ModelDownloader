@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-20T09:45:33.669495Z"
+exclude-newer = "2026-12-20T23:57:15.643442Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -137,16 +137,16 @@ wheels = [
 
 [[package]]
 name = "file-downloader"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "filelock" },
     { name = "hugging-face-account" },
     { name = "huggingface-hub" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/FileDownloader/releases/download/v0.2.0/file_downloader-0.2.0.tar.gz", hash = "sha256:80b5efb5d727123ca63fd4283dd7eb2158e57babb31a3e0900b9551c9cbaccf0" }
+sdist = { url = "https://github.com/ry-yoshida-dev/FileDownloader/releases/download/v0.3.0/file_downloader-0.3.0.tar.gz", hash = "sha256:2971b60d2f752e4500163f013da6827a17e491a37c076c3866e03e06d470849b" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/FileDownloader/releases/download/v0.2.0/file_downloader-0.2.0-py3-none-any.whl", hash = "sha256:b0839388f3dd02c5ff45ee362554bc68b15cde676d5485c720c0efcb94a2729f" },
+    { url = "https://github.com/ry-yoshida-dev/FileDownloader/releases/download/v0.3.0/file_downloader-0.3.0-py3-none-any.whl", hash = "sha256:fc49c7da27edb74a11a83c6a3c47ea4c3e123686c016541610f557b39c4ec061" },
 ]
 
 [[package]]
@@ -241,15 +241,15 @@ wheels = [
 
 [[package]]
 name = "hugging-face-account"
-version = "0.2.0"
+version = "0.4.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "httpx2" },
     { name = "huggingface-hub" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.2.0/hugging_face_account-0.2.0.tar.gz", hash = "sha256:e9c5571da2664c2e49cc51e3ce670611d1ff5c504c4aa4bb157fdfbfa5c1ed9c" }
+sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.4.0/hugging_face_account-0.4.0.tar.gz", hash = "sha256:128919084953be7d2bad765991a17faee4c44818bf225c0f9a6f27fd3d3c59dd" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.2.0/hugging_face_account-0.2.0-py3-none-any.whl", hash = "sha256:385a88b1e820d0d44646b93ad5c30eb8375aaf4073b106d955709218cc6042f8" },
+    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.4.0/hugging_face_account-0.4.0-py3-none-any.whl", hash = "sha256:4870f7a6e096e29d5c262b10c32465003fec2fdb1e05e726adf2e014419b4f10" },
 ]
 
 [[package]]
@@ -396,11 +396,11 @@ wheels = [
 
 [[package]]
 name = "license-kit"
-version = "0.3.0"
+version = "0.5.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
-sdist = { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.3.0/license_kit-0.3.0.tar.gz", hash = "sha256:fab3830199aabe264326f406d2c20f85564c3a4dffaa6ea15579ba0f3c9b3826" }
+sdist = { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.5.0/license_kit-0.5.0.tar.gz", hash = "sha256:9fd43e0b5f2251faef5259cc7a7b4e8571a48de23573bf9aad80efe2b34fc5c9" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.3.0/license_kit-0.3.0-py3-none-any.whl", hash = "sha256:3b6f36e8a74677b7907055a9e043a3b9fac9da93f70933bede4ba683c0abd3ca" },
+    { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.5.0/license_kit-0.5.0-py3-none-any.whl", hash = "sha256:1335bf504c130298aaab1f4bdeb87039af2b3c42e165b8b415698d79455f8dda" },
 ]
 
 [[package]]
@@ -427,10 +427,10 @@ dev = [
 requires-dist = [
     { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.20" },
     { name = "dataclass-initializer", marker = "extra == 'dev'", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "file-downloader", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "hugging-face-account", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "file-downloader", specifier = ">=0.3.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "hugging-face-account", specifier = ">=0.4.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "huggingface-hub", specifier = ">=2.0" },
-    { name = "license-kit", specifier = ">=0.3.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "license-kit", specifier = ">=0.5.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8" },
