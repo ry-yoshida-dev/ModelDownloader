@@ -52,16 +52,14 @@ def test_downloads_weights_and_companions(published: Path, file_downloader: File
     downloaded: DownloadedModel = ModelDownloader(file_downloader=file_downloader).download(weights)
     assert downloaded.path.read_bytes() == b"onnx graph bytes"
     assert [path.name for path in downloaded.companion_paths] == ["config.json"]
-    assert downloaded.assessment is None
 
 
-def test_permitted_use_returns_assessment(published: Path, file_downloader: FileDownloader) -> None:
+def test_permitted_weights_are_returned_with_their_license(published: Path, file_downloader: FileDownloader) -> None:
     downloader: ModelDownloader = ModelDownloader(
         file_downloader=file_downloader, use_policy=UsePolicy(intended_use=COMMERCIAL_PRODUCT)
     )
     downloaded: DownloadedModel = downloader.download(make_weights(published / "model.onnx"))
-    assert downloaded.assessment is not None
-    assert downloaded.assessment.permission is Permission.ALLOWED
+    assert downloaded.license is License.APACHE_2_0
 
 
 def test_non_commercial_weights_are_refused_before_download(published: Path, file_downloader: FileDownloader) -> None:
@@ -123,9 +121,7 @@ def test_commercial_use_of_weights_trained_on_coco_is_refused_unless_unspecified
     accepting: ModelDownloader = dataclasses.replace(
         refusing, use_policy=UsePolicy(intended_use=COMMERCIAL_PRODUCT, is_unspecified_accepted=True)
     )
-    downloaded: DownloadedModel = accepting.download(weights)
-    assert downloaded.assessment is not None
-    assert downloaded.assessment.permission is Permission.UNSPECIFIED
+    assert accepting.download(weights).license == weights.license
 
 
 def test_downloader_builds_from_a_configuration_section() -> None:

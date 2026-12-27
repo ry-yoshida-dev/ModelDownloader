@@ -1,9 +1,7 @@
 from dataclasses import dataclass
 
 from hugging_face_account import PretrainedKeywords
-from license_kit import UseAssessment
-
-from ..model_weights import ModelWeights
+from license_kit import LicenseExpression
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -15,13 +13,12 @@ class TransformersLocation:
     ----------
     keywords : PretrainedKeywords
         Location, revision, token, cache and offline mode, to unpack into ``from_pretrained``.
-    weights : ModelWeights | None
-        Declaration of catalog weights, which are downloaded and verified; ``None`` for any other checkpoint.
-    assessment : UseAssessment | None
-        Assessment of the intended use, whose requirements the application must fulfill, or ``None`` when no license
-        policy was given.
+    is_pickle_allowed : bool
+        Whether the checkpoint may be read from a pickle; for catalog weights, if they are declared as one.
+    license : LicenseExpression
+        License of the checkpoint with the terms of its training datasets, as `ModelCatalog.license_of` decides it.
     """
 
     keywords: PretrainedKeywords
-    weights: ModelWeights | None
-    assessment: UseAssessment | None
+    is_pickle_allowed: bool
+    license: LicenseExpression

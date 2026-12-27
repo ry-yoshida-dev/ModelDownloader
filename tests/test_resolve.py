@@ -7,7 +7,7 @@ import pytest
 from conftest import make_weights
 from file_downloader import CacheDirectory, FileDownloader
 from hugging_face_account import HubSettings
-from license_kit import UNDECLARED_LICENSE, IntendedUse, License, Permission, UsePolicy, UseRestrictionError, WorkOrigin
+from license_kit import UNDECLARED_LICENSE, IntendedUse, License, UsePolicy, UseRestrictionError, WorkOrigin
 
 from model_downloader import (
     DownloadedModel,
@@ -17,6 +17,7 @@ from model_downloader import (
     ModelWeights,
     SnapshotFile,
     WeightFormat,
+    WeightsSettings,
 )
 
 PRIVATE_USE: IntendedUse = IntendedUse(
@@ -49,71 +50,84 @@ def downloader(file_downloader: FileDownloader) -> ModelDownloader:
 
 class TestResolve:
     def test_catalog_name_is_downloaded(self, catalog: ModelCatalog, downloader: ModelDownloader) -> None:
-        downloaded: DownloadedModel = downloader.resolve(catalog, "tiny-model")
+        downloaded: DownloadedModel = downloader.resolve(catalog, WeightsSettings(name="tiny-model"))
         assert downloaded.path.read_bytes() == b"onnx graph bytes"
         assert downloaded.directory == downloaded.path.parent
         assert downloaded.weights is catalog.get("tiny-model")
+        assert downloaded.license == License.APACHE_2_0
 
-    def test_local_file_takes_the_licensing_of_the_caller(
+    def test_local_file_takes_the_license_of_the_settings(
         self, catalog: ModelCatalog, downloader: ModelDownloader, published: Path
     ) -> None:
         local: DownloadedModel = downloader.resolve(
             catalog,
-            str(published / "model.onnx"),
-            licensing=License.MIT,
+            WeightsSettings(name=str(published / "model.onnx"), license=License.MIT),
             companions=(str(published / "config.json"),),
         )
         assert local.path == published / "model.onnx"
         assert local.companion_paths == (published / "config.json",)
         assert local.directory == published
         assert local.weights is None
-        assert local.assessment is not None and local.assessment.licenses == {License.MIT.definition}
+        assert local.license is License.MIT
 
     def test_undeclared_local_weights_are_refused_unless_unspecified_is_accepted(
         self, catalog: ModelCatalog, downloader: ModelDownloader, published: Path
     ) -> None:
         with pytest.raises(UseRestrictionError, match="Undeclared"):
-            downloader.resolve(catalog, str(published))
+            downloader.resolve(catalog, WeightsSettings(name=str(published)))
         assert downloader.use_policy is not None
         accepting: ModelDownloader = replace(
             downloader, use_policy=replace(downloader.use_policy, is_unspecified_accepted=True)
         )
-        folder: DownloadedModel = accepting.resolve(catalog, str(published))
+        folder: DownloadedModel = accepting.resolve(catalog, WeightsSettings(name=str(published)))
         assert folder.directory == published
-        assert folder.assessment is not None and folder.assessment.licenses == {UNDECLARED_LICENSE}
+        assert folder.license is UNDECLARED_LICENSE
 
-    def test_without_a_use_policy_nothing_is_assessed(self, catalog: ModelCatalog, published: Path) -> None:
-        assert ModelDownloader().resolve(catalog, str(published / "model.onnx")).assessment is None
+    def test_without_a_use_policy_the_license_is_still_told(self, catalog: ModelCatalog, published: Path) -> None:
+        settings: WeightsSettings = WeightsSettings(name=str(published / "model.onnx"))
+        assert ModelDownloader().resolve(catalog, settings).license is UNDECLARED_LICENSE
 
     def test_invalid_requests_are_refused(
         self, catalog: ModelCatalog, downloader: ModelDownloader, published: Path
     ) -> None:
         with pytest.raises(FileNotFoundError, match="neither"):
-            downloader.resolve(catalog, str(published / "missing.onnx"))
+            downloader.resolve(catalog, WeightsSettings(name=str(published / "missing.onnx")))
         with pytest.raises(FileNotFoundError, match="companions"):
             downloader.resolve(
-                catalog, str(published / "model.onnx"), licensing=License.MIT, companions=(str(published / "x"),)
+                catalog,
+                WeightsSettings(name=str(published / "model.onnx"), license=License.MIT),
+                companions=(str(published / "x"),),
             )
         with pytest.raises(ValueError, match="declare their own"):
-            downloader.resolve(catalog, "tiny-model", licensing=License.MIT)
+            downloader.resolve(catalog, WeightsSettings(name="tiny-model", license=License.MIT))
+        with pytest.raises(ValueError, match="declare their own"):
+            downloader.resolve(catalog, WeightsSettings(name="tiny-model"), companions=("config.json",))
+        with pytest.raises(ValueError, match="transformers"):
+            downloader.resolve(catalog, WeightsSettings(name="tiny-model", is_pickle_allowed=True))
 
 
-class TestAssess:
-    def test_catalog_weights_are_assessed_without_downloading(
+class TestCheckUse:
+    def test_catalog_weights_are_checked_without_downloading(
         self, catalog: ModelCatalog, downloader: ModelDownloader, file_downloader: FileDownloader
     ) -> None:
-        assessment = downloader.assess(catalog, "tiny-model")
-        assert assessment is not None and assessment.permission is Permission.ALLOWED
+        assert downloader.check_use(catalog, WeightsSettings(name="tiny-model")) == License.APACHE_2_0
         assert not any(file_downloader.cache.root.rglob("model.onnx"))
 
-    def test_unknown_weights_take_the_given_or_undeclared_licensing(
+    def test_unknown_weights_take_the_given_or_undeclared_license(
         self, catalog: ModelCatalog, downloader: ModelDownloader
     ) -> None:
-        assessment = downloader.assess(catalog, "served-model", licensing=License.APACHE_2_0)
-        assert assessment is not None and assessment.permission is Permission.ALLOWED
+        settings: WeightsSettings = WeightsSettings(name="served-model", license=License.APACHE_2_0)
+        assert downloader.check_use(catalog, settings) is License.APACHE_2_0
         with pytest.raises(UseRestrictionError, match="served-model"):
-            downloader.assess(catalog, "served-model")
-        assert ModelDownloader().assess(catalog, "served-model") is None
+            downloader.check_use(catalog, replace(settings, license=None))
+        assert ModelDownloader().check_use(catalog, replace(settings, license=None)) is UNDECLARED_LICENSE
+
+
+def test_blank_settings_are_refused() -> None:
+    with pytest.raises(ValueError, match="blank"):
+        WeightsSettings(name=" ")
+    with pytest.raises(ValueError, match="blank"):
+        WeightsSettings(name="tiny-model", revision=" ")
 
 
 class TestHubSnapshot:

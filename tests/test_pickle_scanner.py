@@ -11,7 +11,7 @@ from conftest import make_weights
 from file_downloader import FileDownloader
 from payload import Payload
 
-from model_downloader import FormatPolicy, ModelDownloader, PickleScanner, UnsafePickleError, WeightFormat
+from model_downloader import FormatPolicy, ModelDownloader, ModelWeights, PickleScanner, UnsafePickleError, WeightFormat
 
 STATE: collections.OrderedDict[str, list[float]] = collections.OrderedDict(
     [("layer.weight", [1.0, 2.0]), ("layer.bias", [0.5])]
@@ -85,3 +85,13 @@ def test_downloader_scans_pickles(tmp_path: Path, file_downloader: FileDownloade
         file_downloader=file_downloader, format_policy=FormatPolicy(pickle_scanner=None)
     )
     trusting.download(make_weights(malicious, weight_format=WeightFormat.PICKLE, name="malicious"))
+
+
+def test_every_pickled_shard_is_scanned(tmp_path: Path, file_downloader: FileDownloader) -> None:
+    benign: Path = tmp_path / "pytorch_model-00001-of-00002.bin"
+    malicious: Path = tmp_path / "pytorch_model-00002-of-00002.bin"
+    benign.write_bytes(pickle.dumps({"weight": [1.0, 2.0]}))
+    malicious.write_bytes(pickle.dumps(Payload()))
+    weights: ModelWeights = make_weights(benign, weight_format=WeightFormat.PICKLE, companions=(malicious,))
+    with pytest.raises(UnsafePickleError):
+        ModelDownloader(file_downloader=file_downloader).download(weights)

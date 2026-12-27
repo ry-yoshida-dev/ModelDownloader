@@ -1,8 +1,11 @@
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from license_kit import UNDECLARED_LICENSE, LicenseExpression
+
 from .errors import UnknownModelError
 from .model_weights import ModelWeights
+from .weights_settings import WeightsSettings
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,32 @@ class ModelCatalog:
         if found is None:
             raise UnknownModelError(key, self.names)
         return found
+
+    def license_of(self, settings: WeightsSettings) -> LicenseExpression:
+        """
+        Decide the license of weights, whether the catalog declares them or not.
+
+        Parameters
+        ----------
+        settings : WeightsSettings
+            Weights to use.
+
+        Returns
+        -------
+        LicenseExpression
+            For catalog weights, their license with the terms of their training datasets; for others, the license the
+            settings declare, or ``license_kit.UNDECLARED_LICENSE``.
+
+        Raises
+        ------
+        ValueError
+            If the settings declare a license or a revision for catalog weights, which have their own.
+        """
+        if settings.name not in self:
+            return UNDECLARED_LICENSE if settings.license is None else settings.license
+        if settings.license is not None or settings.revision is not None:
+            raise ValueError(f"{settings.name} is catalog weights, which declare their own license and revision.")
+        return self.get(settings.name).license
 
     @property
     def names(self) -> tuple[str, ...]:

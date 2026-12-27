@@ -16,6 +16,7 @@ from .pickle_scan import PickleGlobals, PickleScanner
 from .snapshot_file import SnapshotFile
 from .transformers import TransformersFile, TransformersLocation, TransformersPublisher
 from .weight_format import WeightFormat
+from .weights_settings import WeightsSettings
 
 __all__: list[str] = [
     "DownloadedModel",
@@ -40,4 +41,5 @@ __all__: list[str] = [
     "UnsafeFormatError",
     "UnsafePickleError",
     "WeightFormat",
+    "WeightsSettings",
 ]

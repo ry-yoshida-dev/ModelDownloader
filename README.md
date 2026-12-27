@@ -94,9 +94,9 @@ model_downloader:
 from dataclasses import replace
 
 from dictconfig_handler import DictConfigHandler
-from license_kit import IntendedUse, UsePolicy
+from license_kit import IntendedUse, License, UseAssessment, UsePolicy
 
-from model_downloader import ModelCatalog, ModelDownloader
+from model_downloader import ModelCatalog, ModelDownloader, WeightsSettings
 
 CATALOG = ModelCatalog((RTMPOSE_M, RT_DETR))  # also finds RT_DETR by "PekingU/rtdetr_r18vd"
 use = IntendedUse(
@@ -112,13 +112,12 @@ downloader = replace(
     DictConfigHandler(cfg=cfg).build_dataclass(ModelDownloader, key="model_downloader"),
     use_policy=UsePolicy(intended_use=use, is_unspecified_accepted=True),
 )
-downloaded = downloader.resolve(CATALOG, "rtdetr-r18vd")
+downloaded = downloader.resolve(CATALOG, WeightsSettings(name="rtdetr-r18vd"))
 model = AutoModelForObjectDetection.from_pretrained(downloaded.directory)  # no request: the verified snapshot folder
-assert downloaded.assessment is not None
-for requirement in downloaded.assessment.requirements:
+for requirement in UseAssessment.of(downloaded.license, use).requirements:
     print(requirement.obligation)  # e.g. attribution to fulfill
-local = downloader.resolve(CATALOG, "/models/my-detector")  # undeclared licensing: unspecified, accepted here
-served = downloader.assess(CATALOG, "rtmpose-m-body7-256x192")  # checks the use without downloading
+local = downloader.resolve(CATALOG, WeightsSettings(name="/models/my-detector", license=License.MIT))
+served = downloader.check_use(CATALOG, WeightsSettings(name="rtmpose-m-body7-256x192"))  # downloads nothing
 ```
 
 Refuse pickles altogether:

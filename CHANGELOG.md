@@ -5,6 +5,27 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [Unreleased]
+
+### Added
+
+- `WeightsSettings`: name, license, revision and pickle permission of the weights a model loads, one `weights` section
+  for every task package.
+- `TransformersPublisher.weights` declares sharded weights, pickled ones, and tokenizers without `tokenizer.json`.
+- `TransformersFile` names the generation, processor and video processor configurations, and WordPiece vocabularies.
+- `ModelCatalog.license_of` decides the license of declared and undeclared weights.
+
+### Changed
+
+- **Breaking:** `ModelDownloader.resolve` and `locate` take `WeightsSettings` in place of the name, `licensing` and
+  `revision`; `assess` is `check_use` and returns the license.
+- **Breaking:** `DownloadedModel` and `TransformersLocation` hold the `license` of the weights, always set, in place of
+  an `assessment` that was `None` without a use policy. `license_kit.UseAssessment.of(license, use)` gives the
+  requirements of a use.
+- **Breaking:** `TransformersLocation.is_pickle_allowed` replaces `weights`.
+- Every shard of pickled weights is scanned, not only the first file.
+- `ModelDownloader.resolve` refuses `revision` and `is_pickle_allowed`, which only `transformers` checkpoints have.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
