@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
 from file_downloader import FileDownloader, HuggingFaceSource
-from hugging_face_account import HubSettings, RepositoryId
+from hugging_face_account import HubSettings, RepositoryIdValidator
 from license_kit import IntendedUse, Obligation, UseAssessment, UsePolicy
 
 from ..errors import MirrorConflictError, UnfulfillableObligationError
@@ -95,7 +95,7 @@ class HuggingFacePublisher:
         UnfulfillableObligationError
             If redistribution brings obligations into effect that a mirror cannot fulfill.
         """
-        RepositoryId.validate(repository_id)
+        RepositoryIdValidator.validate(repository_id)
         undigested: list[str] = [f.filename for f in weights.files if f.sha256 is None]
         if undigested:
             raise ValueError(f"{weights.name} has files without sha256 digests, so a mirror could not be verified.")

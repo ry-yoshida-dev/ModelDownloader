@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from hugging_face_account import RepositoryId
+from hugging_face_account import RepositoryIdValidator
 from license_kit import DatasetTerms, LicenseExpression, WorkOrigin
 
 from ..hub_snapshot import HubSnapshot
@@ -35,7 +35,7 @@ class TransformersPublisher:
     weights_license: LicenseExpression
 
     def __post_init__(self) -> None:
-        RepositoryId.validate(f"{self.owner}/checkpoint")
+        RepositoryIdValidator.validate(f"{self.owner}/checkpoint")
 
     def weights(
         self,
