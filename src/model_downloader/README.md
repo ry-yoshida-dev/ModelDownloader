@@ -20,3 +20,4 @@ policies, and mirroring them.
 | [pickle_scan/](./pickle_scan/README.md) | Static scan of pickled checkpoints against an allowlist of imported names. |
 | [errors/](./errors/README.md) | Refusals by format, pickle content, mirror conflict, or unknown name. |
 | [mirror/](./mirror/README.md) | Hugging Face mirrors published when the license permits redistribution. |
+| [transformers/](./transformers/README.md) | Declaring `transformers` checkpoints, and where they load from. |

@@ -5,6 +5,14 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [Unreleased]
+
+### Added
+
+- `TransformersPublisher` and `TransformersFile`, which declare the `transformers` checkpoints of one Hub account.
+- `ModelDownloader.locate`, which checks the use of a `transformers` checkpoint, from the catalog, a local folder or any
+  Hub repository, and returns the arguments of `from_pretrained` as a `TransformersLocation`.
+
 ## [0.3.0] - 2026-12-27
 
 ### Removed

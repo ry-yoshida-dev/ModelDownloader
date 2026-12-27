@@ -14,6 +14,7 @@ from .model_catalog import ModelCatalog
 from .model_weights import ModelWeights
 from .pickle_scan import PickleGlobals, PickleScanner
 from .snapshot_file import SnapshotFile
+from .transformers import TransformersFile, TransformersLocation, TransformersPublisher
 from .weight_format import WeightFormat
 
 __all__: list[str] = [
@@ -31,6 +32,9 @@ __all__: list[str] = [
     "PickleGlobals",
     "PickleScanner",
     "SnapshotFile",
+    "TransformersFile",
+    "TransformersLocation",
+    "TransformersPublisher",
     "UnfulfillableObligationError",
     "UnknownModelError",
     "UnsafeFormatError",

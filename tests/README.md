@@ -16,3 +16,4 @@ Unit tests with local files standing in for downloads and a fake Hugging Face AP
 | [test_resolve.py](./test_resolve.py) | Catalog names and local weights resolved, undeclared licensing, assessments without downloads, and Hub snapshots. |
 | [test_pickle_scanner.py](./test_pickle_scanner.py) | Pickle scans of zip and legacy checkpoints across protocols. |
 | [test_mirror.py](./test_mirror.py) | Mirror plans and model cards by license, refusals, and publishing in one pinned commit. |
+| [test_transformers.py](./test_transformers.py) | Declared `transformers` checkpoints, and where they and others load from. |
