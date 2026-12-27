@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-20T09:45:33.669495Z"
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -241,15 +241,15 @@ wheels = [
 
 [[package]]
 name = "hugging-face-account"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "httpx2" },
     { name = "huggingface-hub" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.2.0/hugging_face_account-0.2.0.tar.gz", hash = "sha256:e9c5571da2664c2e49cc51e3ce670611d1ff5c504c4aa4bb157fdfbfa5c1ed9c" }
+sdist = { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.3.0/hugging_face_account-0.3.0.tar.gz", hash = "sha256:33c6aba569d033766cfcf76ec7b84de76bac4fa64207b808aafd65e58a556827" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.2.0/hugging_face_account-0.2.0-py3-none-any.whl", hash = "sha256:385a88b1e820d0d44646b93ad5c30eb8375aaf4073b106d955709218cc6042f8" },
+    { url = "https://github.com/ry-yoshida-dev/HuggingFaceAccount/releases/download/v0.3.0/hugging_face_account-0.3.0-py3-none-any.whl", hash = "sha256:4d3e97d16ad0edb682955aa6d3a240a5305c7517367a0861e97faa17ed1a35e3" },
 ]
 
 [[package]]
@@ -396,11 +396,11 @@ wheels = [
 
 [[package]]
 name = "license-kit"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
-sdist = { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.3.0/license_kit-0.3.0.tar.gz", hash = "sha256:fab3830199aabe264326f406d2c20f85564c3a4dffaa6ea15579ba0f3c9b3826" }
+sdist = { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.4.0/license_kit-0.4.0.tar.gz", hash = "sha256:f6de16930c9812eee655852e6d0ff0058426f43fa45a5b11bca86717ae24ec4c" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.3.0/license_kit-0.3.0-py3-none-any.whl", hash = "sha256:3b6f36e8a74677b7907055a9e043a3b9fac9da93f70933bede4ba683c0abd3ca" },
+    { url = "https://github.com/ry-yoshida-dev/License/releases/download/v0.4.0/license_kit-0.4.0-py3-none-any.whl", hash = "sha256:25f63b73eb62e4496016b8791be11a91dcb4910562f21f45cba7a561c19c8a43" },
 ]
 
 [[package]]
