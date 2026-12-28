@@ -2,6 +2,8 @@ import collections
 import io
 import os
 import pickle
+import tarfile
+import warnings
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -95,3 +97,52 @@ def test_every_pickled_shard_is_scanned(tmp_path: Path, file_downloader: FileDow
     weights: ModelWeights = make_weights(benign, weight_format=WeightFormat.PICKLE, companions=(malicious,))
     with pytest.raises(UnsafePickleError):
         ModelDownloader(file_downloader=file_downloader).download(weights)
+
+
+def test_an_archive_behind_a_pickle_does_not_hide_it(tmp_path: Path) -> None:
+    benign: Path = zip_checkpoint(tmp_path / "benign.pth", pickle.dumps(STATE, protocol=2))
+    path: Path = legacy_checkpoint(tmp_path / "model.pth", pickle.dumps(Payload(), protocol=2))
+    path.write_bytes(path.read_bytes() + benign.read_bytes())
+    assert zipfile.is_zipfile(path)
+    with pytest.raises(UnsafePickleError, match="some readers only"):
+        PickleScanner().scan(path, "model")
+
+
+@pytest.mark.parametrize("name", ["archive/DATA.PKL", "archive/data.pkl"])
+def test_every_pickle_of_an_archive_is_scanned(tmp_path: Path, name: str) -> None:
+    path: Path = tmp_path / "model.pth"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(name, pickle.dumps(Payload(), protocol=2))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # the repeated name
+            archive.writestr("archive/data.pkl", pickle.dumps(STATE, protocol=2))
+    with pytest.raises(UnsafePickleError, match="system"):
+        PickleScanner().scan(path, "model")
+
+
+def test_tar_archives_are_refused(tmp_path: Path) -> None:
+    path: Path = tmp_path / "model.pth"
+    with tarfile.open(path, "w:") as archive:
+        # The name is a run of pickles of None, which starts the file.
+        archive.addfile(tarfile.TarInfo("N." * 8))
+    with pytest.raises(UnsafePickleError, match="tar archive"):
+        PickleScanner().scan(path, "model")
+
+
+def test_encrypted_archives_are_refused(tmp_path: Path) -> None:
+    path: Path = zip_checkpoint(tmp_path / "model.pth", pickle.dumps(STATE, protocol=2))
+    content: bytearray = bytearray(path.read_bytes())
+    content[6] |= 1
+    content[content.find(b"PK\x01\x02") + 8] |= 1
+    path.write_bytes(content)
+    with pytest.raises(UnsafePickleError, match="cannot be parsed"):
+        PickleScanner().scan(path, "model")
+
+
+def test_a_frame_between_module_and_name_is_no_reason_to_refuse(tmp_path: Path) -> None:
+    # The pickler starts a new frame after 64 KiB, wherever that is.
+    content: bytes = b"\x80\x04\x8c\x0bcollections\x95" + (17).to_bytes(8, "little") + b"\x8c\x0bOrderedDict\x93)R."
+    assert pickle.loads(content) == collections.OrderedDict()
+    path: Path = tmp_path / "model.pkl"
+    path.write_bytes(content)
+    PickleScanner().scan(path, "model")
