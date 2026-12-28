@@ -84,7 +84,9 @@ def test_catalog_checkpoint_loads_from_its_downloaded_folder(
         ModelDownloader().locate(catalog, WeightsSettings(name="tiny", license=License.MIT))
 
 
-def test_other_checkpoints_are_checked_before_they_are_fetched(catalog: ModelCatalog, tmp_path: Path) -> None:
+def test_other_checkpoints_are_checked_before_they_are_fetched(
+    catalog: ModelCatalog, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     downloader: ModelDownloader = ModelDownloader(use_policy=UsePolicy(intended_use=PRIVATE_USE))
     with pytest.raises(UseRestrictionError):
         downloader.locate(catalog, WeightsSettings(name="someone/else"))
@@ -92,6 +94,9 @@ def test_other_checkpoints_are_checked_before_they_are_fetched(catalog: ModelCat
     assert local.license is License.MIT
     with pytest.raises(ValueError, match="local folder"):
         ModelDownloader().locate(catalog, WeightsSettings(name=str(tmp_path), revision="main"))
+    monkeypatch.setenv("HOME", str(tmp_path.parent))
+    with pytest.raises(ValueError, match="local folder"):
+        ModelDownloader().locate(catalog, WeightsSettings(name=f"~/{tmp_path.name}", revision="main"))
     remote: TransformersLocation = ModelDownloader().locate(
         catalog, WeightsSettings(name="someone/else", revision="v1", is_pickle_allowed=True)
     )

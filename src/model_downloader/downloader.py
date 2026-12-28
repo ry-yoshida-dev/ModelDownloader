@@ -191,7 +191,7 @@ class ModelDownloader:
                 is_pickle_allowed=weights.weight_format is WeightFormat.PICKLE,
                 license=license,
             )
-        if settings.revision is not None and Path(settings.name).is_dir():
+        if settings.revision is not None and Path(settings.name).expanduser().is_dir():
             raise ValueError(f"revision is for Hub repositories; {settings.name} is a local folder.")
         return TransformersLocation(
             keywords=self.hub_settings.pretrained_keywords(settings.name, revision=settings.revision),
