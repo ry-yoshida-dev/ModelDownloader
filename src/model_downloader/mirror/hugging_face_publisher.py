@@ -89,7 +89,8 @@ class HuggingFacePublisher:
         ------
         ValueError
             If ``repository_id`` breaks the Hub's rules, a file declares no sha256 digest, without which identity with
-            the original cannot be guaranteed, or a license file does not exist.
+            the original cannot be guaranteed, a file has the name of one the mirror adds, or a license file does not
+            exist.
         license_kit.UseRestrictionError
             If the licensing does not permit redistribution with an accepted permission.
         UnfulfillableObligationError
@@ -99,6 +100,9 @@ class HuggingFacePublisher:
         undigested: list[str] = [f.filename for f in weights.files if f.sha256 is None]
         if undigested:
             raise ValueError(f"{weights.name} has files without sha256 digests, so a mirror could not be verified.")
+        reserved: list[str] = [f.filename for f in weights.files if f.filename in self.METADATA_FILES]
+        if reserved:
+            raise ValueError(f"{weights.name} has files the mirror would replace by its own: {reserved}")
         for path in (license_file, notice_file):
             if path is not None and not path.is_file():
                 raise ValueError(f"{path} is not a file.")
@@ -190,6 +194,7 @@ class HuggingFacePublisher:
             raise MirrorConflictError(f"{plan.repository_id} holds files of other weights: {sorted(foreign)}")
         if "README.md" not in existing:
             return
-        card: str = Path(api.hf_hub_download(plan.repository_id, "README.md", repo_type="model")).read_text()
+        card_path: Path = Path(api.hf_hub_download(plan.repository_id, "README.md", repo_type="model"))
+        card: str = card_path.read_text(encoding="utf-8")
         if f"\n# {plan.weights.name}\n" not in card:
             raise MirrorConflictError(f"the model card of {plan.repository_id} describes other weights.")

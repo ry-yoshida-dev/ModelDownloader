@@ -116,6 +116,9 @@ def test_plan_validation(publisher: HuggingFacePublisher, published: Path) -> No
     without_digest: ModelWeights = dataclasses.replace(weights, file=dataclasses.replace(weights.file, sha256=None))
     with pytest.raises(ValueError, match="sha256"):
         publisher.plan(without_digest, "me/tiny-model", published / "LICENSE")
+    with_license: ModelWeights = make_weights(published / "model.onnx", companions=(published / "LICENSE",))
+    with pytest.raises(ValueError, match="replace by its own"):
+        publisher.plan(with_license, "me/tiny-model", published / "NOTICE")
 
 
 @pytest.mark.parametrize(
