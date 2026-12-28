@@ -1,6 +1,8 @@
 import io
 import pickletools
+import tarfile
 import zipfile
+import zlib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from io import BufferedReader
@@ -18,8 +20,9 @@ class PickleScanner:
 
     Every callable a pickle invokes is named by a ``GLOBAL``, ``INST`` or ``STACK_GLOBAL`` opcode, so listing those
     names tells what loading it would run. Both PyTorch formats are read: zip archives, whose ``*.pkl`` members are
-    scanned, and the legacy format of consecutive pickles followed by raw tensor data. Unparsable pickles are refused.
-    The scan complements, and does not replace, loading with ``torch.load(weights_only=True)``.
+    scanned, and the legacy format of consecutive pickles followed by raw tensor data. Refused are pickles that cannot
+    be parsed, files that some readers take for an archive and others for a pickle, and the tar archives of the first
+    PyTorch versions. The scan complements, and does not replace, loading with ``torch.load(weights_only=True)``.
 
     Attributes
     ----------
@@ -29,6 +32,7 @@ class PickleScanner:
 
     allowed_globals: frozenset[str] = field(default_factory=lambda: SafePickleGlobals.DEFAULT)
     LEGACY_PICKLE_COUNT: ClassVar[int] = 5
+    ZIP_SIGNATURE: ClassVar[bytes] = b"PK\x03\x04"
 
     def scan(self, path: Path, weights_name: str) -> None:
         """
@@ -50,23 +54,35 @@ class PickleScanner:
         try:
             for pickle_stream in self._pickles(path):
                 imported |= self._globals(pickle_stream)
-        except (ValueError, EOFError, zipfile.BadZipFile) as error:
+        # Encrypted members and unknown compressions raise RuntimeError.
+        except (ValueError, EOFError, RuntimeError, zipfile.BadZipFile, zlib.error) as error:
             raise UnsafePickleError(weights_name, frozenset(), f"its pickle cannot be parsed: {error}") from error
         refused: frozenset[str] = frozenset(imported - self.allowed_globals)
         if refused:
             raise UnsafePickleError(weights_name, refused, "it imports names outside the allowlist")
 
     def _pickles(self, path: Path) -> Iterator[IO[bytes]]:
-        if zipfile.is_zipfile(path):
-            with zipfile.ZipFile(path) as archive:
-                names: list[str] = [name for name in archive.namelist() if name.endswith(".pkl")]
-                if not names:
-                    raise ValueError("the zip archive holds no pickle")
-                for name in names:
-                    with archive.open(name) as member:
-                        yield io.BytesIO(member.read())
-            return
         file: BufferedReader
+        with path.open("rb") as file:
+            is_zip: bool = file.read(len(self.ZIP_SIGNATURE)) == self.ZIP_SIGNATURE
+        # torch.load looks at the first bytes, zipfile at the end of the file: a pickle with an archive appended would
+        # have the harmless archive scanned and the pickle loaded.
+        if is_zip != zipfile.is_zipfile(path):
+            raise ValueError("it is a zip archive to some readers only")
+        if is_zip:
+            with zipfile.ZipFile(path) as archive:
+                # PyTorch finds members whatever their case. Members are opened by entry, as names may repeat.
+                members: list[zipfile.ZipInfo] = [
+                    member for member in archive.infolist() if member.filename.lower().endswith(".pkl")
+                ]
+                if not members:
+                    raise ValueError("the zip archive holds no pickle")
+                for member in members:
+                    yield io.BytesIO(archive.read(member))
+            return
+        # torch.load first tries to read a tar archive, whose leading file name can pass for a harmless pickle.
+        if tarfile.is_tarfile(path):
+            raise ValueError("it is a tar archive")
         with path.open("rb") as file:
             # torch.load reads exactly five pickles (magic number, protocol, system info, object, storage keys)
             # before the raw storage bytes, which are not pickles.
@@ -102,6 +118,9 @@ class PickleScanner:
                     memo[int(str(argument))] = top
                 case "GET" | "BINGET" | "LONG_BINGET":
                     strings.append(memo.get(int(str(argument))))
+                case "PROTO" | "FRAME":
+                    # Neither touches the stack, and a frame may start between the two operands of STACK_GLOBAL.
+                    pass
                 case _:
                     strings.append(None)
         return names

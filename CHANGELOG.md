@@ -7,6 +7,24 @@ the API.
 
 ## [Unreleased]
 
+### Security
+
+- `PickleScanner` refuses three kinds of files that passed the scan although `torch.load(weights_only=False)` ran code
+  from them: a pickle with a harmless zip archive appended, a zip archive whose `data.pkl` is spelled in upper case, and
+  the tar archives of the first PyTorch versions. Loading with `weights_only=True` was not affected.
+
+### Changed
+
+- **Breaking:** `HuggingFacePublisher.plan` refuses weights with a file named `LICENSE`, `NOTICE`, `README.md` or
+  `.gitattributes`, which the mirror replaced by its own while returning it as an identical copy.
+
+### Fixed
+
+- `PickleScanner` no longer refuses some harmless pickles of protocol 4 and 5 larger than 64 KiB, in which a frame starts
+  between the module and the name of an import.
+- `PickleScanner` raises `UnsafePickleError` for encrypted and damaged archives too.
+- `ModelDownloader.locate` refuses a revision for a local folder written with `~`.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added
