@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Security
 
 - `PickleScanner` refuses three kinds of files that passed the scan although `torch.load(weights_only=False)` ran code
