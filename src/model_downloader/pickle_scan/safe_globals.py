@@ -1,4 +1,4 @@
-class PickleGlobals:
+class SafePickleGlobals:
     """
     Importable names that unpickling a PyTorch or NumPy checkpoint needs, and that run no code beyond building data.
 

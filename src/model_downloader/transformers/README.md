@@ -9,5 +9,5 @@ Declaring checkpoints of Hugging Face `transformers`, and telling where they loa
 | Component | Description |
 | --------- | ----------- |
 | [file.py](./file.py) | `TransformersFile`: files of a checkpoint. |
-| [publisher.py](./publisher.py) | `TransformersPublisher`: declares the checkpoints one Hub account publishes. |
+| [weights_factory.py](./weights_factory.py) | `TransformersWeightsFactory`: declares the checkpoints one Hub account publishes. |
 | [location.py](./location.py) | `TransformersLocation`: where a checkpoint loads from, once its use has been checked. |

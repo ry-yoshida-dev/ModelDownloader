@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from license_kit import UseAssessment
+from license_kit import LicenseExpression
 
 from .model_weights import ModelWeights
 
@@ -9,7 +9,7 @@ from .model_weights import ModelWeights
 @dataclass(frozen=True, kw_only=True)
 class DownloadedModel:
     """
-    Local, verified files of weights, with the assessment of their use when a license policy was given.
+    Local, verified files of weights, with their license.
 
     Attributes
     ----------
@@ -23,13 +23,12 @@ class DownloadedModel:
         ``path``.
     weights : ModelWeights | None
         Declaration the files were downloaded from, or ``None`` for local weights.
-    assessment : UseAssessment | None
-        Assessment of the intended use, whose requirements the application must fulfill, or ``None`` when no license
-        policy was given.
+    license : LicenseExpression
+        License of the weights with the terms of their training datasets, as `ModelCatalog.license_of` decides it.
     """
 
     path: Path
     companion_paths: tuple[Path, ...]
     directory: Path
     weights: ModelWeights | None
-    assessment: UseAssessment | None
+    license: LicenseExpression

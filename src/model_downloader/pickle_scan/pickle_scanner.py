@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import IO, ClassVar
 
 from ..errors import UnsafePickleError
-from .pickle_globals import PickleGlobals
+from .safe_globals import SafePickleGlobals
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -27,7 +27,7 @@ class PickleScanner:
         ``<module>.<name>`` callables a pickle may import; by default those of tensors, containers, and NumPy arrays.
     """
 
-    allowed_globals: frozenset[str] = field(default_factory=lambda: PickleGlobals.DEFAULT)
+    allowed_globals: frozenset[str] = field(default_factory=lambda: SafePickleGlobals.DEFAULT)
     LEGACY_PICKLE_COUNT: ClassVar[int] = 5
 
     def scan(self, path: Path, weights_name: str) -> None:

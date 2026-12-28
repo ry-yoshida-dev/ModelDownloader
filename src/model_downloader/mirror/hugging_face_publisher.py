@@ -9,7 +9,7 @@ from license_kit import IntendedUse, Obligation, UseAssessment, UsePolicy
 
 from ..errors import MirrorConflictError, UnfulfillableObligationError
 from ..model_weights import ModelWeights
-from .model_card import ModelCard
+from .model_card_renderer import ModelCardRenderer
 from .plan import MirrorPlan
 
 if TYPE_CHECKING:
@@ -118,7 +118,7 @@ class HuggingFacePublisher:
             repository_id=repository_id,
             license_file=license_file,
             notice_file=notice_file,
-            model_card=ModelCard.render(weights, assessment, is_notice_included=notice_file is not None),
+            model_card=ModelCardRenderer.render(weights, assessment, is_notice_included=notice_file is not None),
             assessment=assessment,
         )
 

@@ -1,4 +1,4 @@
-from .pickle_globals import PickleGlobals
 from .pickle_scanner import PickleScanner
+from .safe_globals import SafePickleGlobals
 
-__all__: list[str] = ["PickleGlobals", "PickleScanner"]
+__all__: list[str] = ["PickleScanner", "SafePickleGlobals"]

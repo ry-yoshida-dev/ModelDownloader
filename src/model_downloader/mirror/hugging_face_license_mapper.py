@@ -3,7 +3,7 @@ from typing import ClassVar
 from license_kit import LicenseDefinition
 
 
-class HuggingFaceLicense:
+class HuggingFaceLicenseMapper:
     """
     Maps SPDX identifiers to the license identifiers of Hugging Face model card metadata.
 

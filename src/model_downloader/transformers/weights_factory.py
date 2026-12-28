@@ -11,9 +11,9 @@ from .file import TransformersFile
 
 
 @dataclass(frozen=True, kw_only=True)
-class TransformersPublisher:
+class TransformersWeightsFactory:
     """
-    A Hugging Face account publishing ``transformers`` checkpoints of one model, whose origin and license they share.
+    Declares ``transformers`` checkpoints that one Hugging Face account publishes under one origin and license.
 
     Attributes
     ----------
@@ -45,16 +45,16 @@ class TransformersPublisher:
         training_datasets: tuple[DatasetTerms, ...] = (),
     ) -> ModelWeights:
         """
-        Declare the safetensors weights of one repository.
+        Declare the weights of one repository, safetensors or, where it has none, pickled.
 
         Parameters
         ----------
         name : str
-            Repository name without its owner, which also names the weights.
+            Repository name without its owner, which in lower case also names the weights.
         revision : str
             Commit hash the files are pinned to.
         files : tuple[SnapshotFile, ...]
-            Files ``from_pretrained`` reads, each a ``TransformersFile``, the weights first.
+            Files ``from_pretrained`` reads, each a ``TransformersFile`` or a shard of the weights, the weights first.
         training_datasets : tuple[DatasetTerms, ...]
             Datasets the weights were trained on, whose terms bear on them.
 
@@ -66,18 +66,20 @@ class TransformersPublisher:
         Raises
         ------
         ValueError
-            If the first file is not the weights, or a file is not one of ``TransformersFile``.
+            If the first file holds no weights, or a file is of no transformers checkpoint.
         """
         paths: list[str] = [snapshot_file.path for snapshot_file in files]
-        if not paths or paths[0] != TransformersFile.WEIGHTS:
-            raise ValueError(f"the first file of {self.owner}/{name} must be {TransformersFile.WEIGHTS}. got {paths}")
-        unknown: list[str] = sorted(set(paths) - set(TransformersFile))
+        if not paths or not TransformersFile.is_weights(paths[0]):
+            raise ValueError(f"the first file of {self.owner}/{name} must hold its weights. got {paths}")
+        unknown: list[str] = [
+            path for path in paths if path not in set(TransformersFile) and not TransformersFile.is_weights(path)
+        ]
         if unknown:
             raise ValueError(f"{self.owner}/{name} names files of no transformers checkpoint: {unknown}")
         return ModelWeights.from_hub_snapshot(
-            name=name,
+            name=name.lower(),
             snapshot=HubSnapshot(repository_id=f"{self.owner}/{name}", revision=revision, files=files),
-            weight_format=WeightFormat.SAFETENSORS,
+            weight_format=WeightFormat.SAFETENSORS if paths[0].endswith(".safetensors") else WeightFormat.PICKLE,
             weights_license=self.weights_license,
             origin=self.origin,
             training_datasets=training_datasets,
