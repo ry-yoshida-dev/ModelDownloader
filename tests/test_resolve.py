@@ -207,4 +207,12 @@ class TestHubSnapshot:
         with pytest.raises(ValueError, match="files"):
             replace(snapshot, files=())
         with pytest.raises(ValueError, match="distinct"):
-            replace(snapshot, files=(*snapshot.files, SnapshotFile(path="sub/config.json", sha256=digest(CONFIG))))
+            replace(snapshot, files=(*snapshot.files, snapshot.files[-1]))
+
+    def test_files_of_one_name_in_several_folders(self, snapshot: HubSnapshot, tmp_path: Path) -> None:
+        nested: HubSnapshot = replace(
+            snapshot, files=(*snapshot.files, SnapshotFile(path="sub/config.json", sha256=digest(CONFIG)))
+        )
+        names: list[str] = [remote_file.filename for remote_file in nested.remote_files]
+        assert names == ["model.safetensors", "config.json", "sub--config.json"]
+        assert nested.folder(tuple(tmp_path / file.path for file in nested.files)) == tmp_path

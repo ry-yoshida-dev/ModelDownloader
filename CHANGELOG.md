@@ -7,6 +7,10 @@ the API.
 
 ## [Unreleased]
 
+### Added
+
+- A `HubSnapshot` may hold files of the same name in several folders, such as the tokenizers of two networks.
+
 ## [0.6.0] - 2026-12-29
 
 ### Security
