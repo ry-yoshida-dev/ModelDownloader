@@ -16,6 +16,8 @@ the API.
   `companions` of `ModelDownloader.resolve` is `additional_files`.
 - **Breaking:** `ModelCatalog.license_of` no longer refuses a revision for catalog weights; `ModelDownloader.resolve`,
   `locate` and `check_use` still do.
+- **Breaking:** `HuggingFacePublisher` is `HuggingFaceMirrorPublisher`, and `ModelCardRenderer` is `MirrorCardRenderer`.
+  Their modules are in `mirror/hugging_face/`.
 
 ### Removed
 

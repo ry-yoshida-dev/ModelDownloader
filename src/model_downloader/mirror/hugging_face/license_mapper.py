@@ -8,7 +8,7 @@ class HuggingFaceLicenseMapper:
     Maps SPDX identifiers to the license identifiers of Hugging Face model card metadata.
 
     Copyleft software licenses are left out: they require disclosing the source, which a mirror cannot do, so
-    `HuggingFacePublisher.plan` refuses them before a model card is rendered.
+    `HuggingFaceMirrorPublisher.plan` refuses them before a model card is rendered.
     """
 
     IDENTIFIERS: ClassVar[dict[str, str]] = {

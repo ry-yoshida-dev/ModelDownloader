@@ -9,7 +9,7 @@ from .errors import (
 )
 from .format_policy import FormatPolicy
 from .hub_snapshot import HubSnapshot
-from .mirror import HuggingFaceLicenseMapper, HuggingFacePublisher, MirrorPlan, ModelCardRenderer
+from .mirror import HuggingFaceLicenseMapper, HuggingFaceMirrorPublisher, MirrorCardRenderer, MirrorPlan
 from .model_catalog import ModelCatalog
 from .model_weights import ModelWeights
 from .pickle_scan import PickleScanner, SafePickleGlobals
@@ -23,10 +23,10 @@ __all__: list[str] = [
     "FormatPolicy",
     "HubSnapshot",
     "HuggingFaceLicenseMapper",
-    "HuggingFacePublisher",
+    "HuggingFaceMirrorPublisher",
+    "MirrorCardRenderer",
     "MirrorConflictError",
     "MirrorPlan",
-    "ModelCardRenderer",
     "ModelCatalog",
     "ModelDownloader",
     "ModelWeights",

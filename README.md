@@ -15,7 +15,7 @@ terms of the datasets they were trained on. A `transformers` checkpoint, the fil
 declared as a `HubSnapshot` and downloaded into the snapshot folder that `from_pretrained` loads.
 
 Weights published only on servers that may disappear can be mirrored to Hugging Face with
-`HuggingFacePublisher`. It publishes only when the licensing permits redistribution and every obligation can be fulfilled by the mirror itself
+`HuggingFaceMirrorPublisher`. It publishes only when the licensing permits redistribution and every obligation can be fulfilled by the mirror itself
 (attribution, notices, keeping the terms), so licenses requiring source disclosure are refused. It uploads the
 unmodified files, the license text, any notice, and a model card crediting the origin in one commit, refuses
 repositories holding other files, and returns each mirror as a source pinned to that commit, to append to the same
@@ -139,9 +139,9 @@ from pathlib import Path
 
 from hugging_face_account import HubSettings
 
-from model_downloader import HuggingFacePublisher
+from model_downloader import HuggingFaceMirrorPublisher
 
-publisher = HuggingFacePublisher(hub_settings=HubSettings())  # HF_TOKEN, else the stored `hf auth login` token
+publisher = HuggingFaceMirrorPublisher(hub_settings=HubSettings())  # HF_TOKEN, else the stored `hf auth login` token
 plan = publisher.plan(RTMPOSE_M, "owner/rtmpose-mirror", license_file=Path("LICENSE"))
 print(plan.model_card)
 mirrors = publisher.publish(plan)  # filename -> HuggingFaceSource pinned to the commit

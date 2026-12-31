@@ -3,15 +3,16 @@ from pathlib import Path
 
 from license_kit import UseAssessment
 
-from ..model_weights import ModelWeights
+from ...model_weights import ModelWeights
 
 
 @dataclass(frozen=True, kw_only=True)
 class MirrorPlan:
     """
-    What publishing a byte-identical mirror of model weights will upload, as `HuggingFacePublisher.plan` prepared it.
+    What publishing a byte-identical mirror of model weights will upload.
 
-    Publishing checks the plan again, so a plan built by hand cannot bypass the license check.
+    `HuggingFaceMirrorPublisher.plan` prepares it. Publishing checks the plan again, so a plan built by hand cannot
+    bypass the license check.
 
     Attributes
     ----------

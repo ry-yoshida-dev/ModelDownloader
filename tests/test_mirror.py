@@ -12,7 +12,7 @@ from license_kit import DatasetTerms, License, LicenseDefinition, LicenseTerms, 
 
 from model_downloader import (
     HuggingFaceLicenseMapper,
-    HuggingFacePublisher,
+    HuggingFaceMirrorPublisher,
     MirrorConflictError,
     MirrorPlan,
     ModelWeights,
@@ -21,11 +21,11 @@ from model_downloader import (
 
 
 @pytest.fixture
-def publisher(file_downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch) -> HuggingFacePublisher:
+def publisher(file_downloader: FileDownloader, monkeypatch: pytest.MonkeyPatch) -> HuggingFaceMirrorPublisher:
     monkeypatch.setattr(huggingface_hub, "HfApi", FakeApi)
     FakeApi.reset()
     settings: HubSettings = HubSettings().with_token(AccessToken.parse("hf_given"))
-    return HuggingFacePublisher(file_downloader=file_downloader, hub_settings=settings, is_private=True)
+    return HuggingFaceMirrorPublisher(file_downloader=file_downloader, hub_settings=settings, is_private=True)
 
 
 def no_redistribution() -> LicenseDefinition:
@@ -39,11 +39,11 @@ def no_redistribution() -> LicenseDefinition:
     )
 
 
-def plan_for(publisher: HuggingFacePublisher, published: Path, weights: ModelWeights) -> MirrorPlan:
+def plan_for(publisher: HuggingFaceMirrorPublisher, published: Path, weights: ModelWeights) -> MirrorPlan:
     return publisher.plan(weights, "me/tiny-model", published / "LICENSE", published / "NOTICE")
 
 
-def test_model_card_credits_origin_and_lists_files(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_model_card_credits_origin_and_lists_files(publisher: HuggingFaceMirrorPublisher, published: Path) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx", additional_files=(published / "config.json",))
     plan: MirrorPlan = plan_for(publisher, published, weights)
     assert plan.model_card.startswith("---\nlicense: apache-2.0\n---")
@@ -55,7 +55,7 @@ def test_model_card_credits_origin_and_lists_files(publisher: HuggingFacePublish
 
 
 def test_non_commercial_weights_may_be_mirrored_with_their_license(
-    publisher: HuggingFacePublisher, published: Path
+    publisher: HuggingFaceMirrorPublisher, published: Path
 ) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx", license=License.CC_BY_NC_4_0)
     plan: MirrorPlan = plan_for(publisher, published, weights)
@@ -64,7 +64,7 @@ def test_non_commercial_weights_may_be_mirrored_with_their_license(
 
 
 def test_model_card_names_the_training_datasets_and_their_terms(
-    publisher: HuggingFacePublisher, published: Path
+    publisher: HuggingFaceMirrorPublisher, published: Path
 ) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx", training_datasets=(DatasetTerms.COCO,))
     plan: MirrorPlan = plan_for(publisher, published, weights)
@@ -74,21 +74,25 @@ def test_model_card_names_the_training_datasets_and_their_terms(
 
 
 def test_weights_trained_on_imagenet_are_mirrored_only_when_unspecified_is_accepted(
-    publisher: HuggingFacePublisher, published: Path
+    publisher: HuggingFaceMirrorPublisher, published: Path
 ) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx", training_datasets=(DatasetTerms.IMAGENET_1K,))
     with pytest.raises(UseRestrictionError, match="ImageNet-1K terms unspecified"):
         plan_for(publisher, published, weights)
-    accepting: HuggingFacePublisher = dataclasses.replace(publisher, is_unspecified_accepted=True)
+    accepting: HuggingFaceMirrorPublisher = dataclasses.replace(publisher, is_unspecified_accepted=True)
     assert plan_for(accepting, published, weights).assessment.permission is Permission.UNSPECIFIED
 
 
-def test_weights_that_may_not_be_redistributed_are_refused(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_weights_that_may_not_be_redistributed_are_refused(
+    publisher: HuggingFaceMirrorPublisher, published: Path
+) -> None:
     with pytest.raises(UseRestrictionError):
         plan_for(publisher, published, make_weights(published / "model.onnx", license=no_redistribution()))
 
 
-def test_obligations_a_mirror_cannot_fulfill_are_refused(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_obligations_a_mirror_cannot_fulfill_are_refused(
+    publisher: HuggingFaceMirrorPublisher, published: Path
+) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx", license=License.AGPL_3_0_ONLY)
     with pytest.raises(UnfulfillableObligationError, match="source_disclosure"):
         plan_for(publisher, published, weights)
@@ -98,16 +102,16 @@ def test_obligations_a_mirror_cannot_fulfill_are_refused(publisher: HuggingFaceP
     "license", [license for license in License if license.value.startswith(("MPL-", "LGPL-", "GPL-", "AGPL-"))]
 )
 def test_copyleft_software_licenses_are_refused_whatever_is_accepted(
-    publisher: HuggingFacePublisher, published: Path, license: License
+    publisher: HuggingFaceMirrorPublisher, published: Path, license: License
 ) -> None:
-    accepting: HuggingFacePublisher = dataclasses.replace(
+    accepting: HuggingFaceMirrorPublisher = dataclasses.replace(
         publisher, is_conditional_accepted=True, is_unspecified_accepted=True
     )
     with pytest.raises(UnfulfillableObligationError, match="source_disclosure"):
         plan_for(accepting, published, make_weights(published / "model.onnx", license=license))
 
 
-def test_plan_validation(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_plan_validation(publisher: HuggingFaceMirrorPublisher, published: Path) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx")
     with pytest.raises(ValueError, match="repository id"):
         publisher.plan(weights, "owner/bad--name", published / "LICENSE")
@@ -143,7 +147,7 @@ def test_unknown_and_combined_licenses_are_other() -> None:
     assert HuggingFaceLicenseMapper.metadata(custom)[-1] == "license_link: https://example.com/terms"
 
 
-def test_publish_uploads_in_one_pinned_commit(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_publish_uploads_in_one_pinned_commit(publisher: HuggingFaceMirrorPublisher, published: Path) -> None:
     weights: ModelWeights = make_weights(published / "model.onnx", additional_files=(published / "config.json",))
     mirrors = publisher.publish(plan_for(publisher, published, weights))
     assert mirrors == {
@@ -159,7 +163,7 @@ def test_publish_uploads_in_one_pinned_commit(publisher: HuggingFacePublisher, p
     assert paths == ["model.onnx", "config.json", "LICENSE", "NOTICE", "README.md"]
 
 
-def test_publish_checks_a_hand_built_plan_again(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_publish_checks_a_hand_built_plan_again(publisher: HuggingFaceMirrorPublisher, published: Path) -> None:
     allowed: MirrorPlan = plan_for(publisher, published, make_weights(published / "model.onnx"))
     forged: MirrorPlan = dataclasses.replace(
         allowed, weights=make_weights(published / "model.onnx", license=no_redistribution())
@@ -169,9 +173,9 @@ def test_publish_checks_a_hand_built_plan_again(publisher: HuggingFacePublisher,
     assert FakeApi.calls == []
 
 
-def test_offline_settings_refuse_to_publish(publisher: HuggingFacePublisher, published: Path) -> None:
+def test_offline_settings_refuse_to_publish(publisher: HuggingFaceMirrorPublisher, published: Path) -> None:
     plan: MirrorPlan = plan_for(publisher, published, make_weights(published / "model.onnx"))
-    offline: HuggingFacePublisher = dataclasses.replace(
+    offline: HuggingFaceMirrorPublisher = dataclasses.replace(
         publisher, hub_settings=publisher.hub_settings.with_offline(True)
     )
     with pytest.raises(HubOfflineError):
@@ -179,7 +183,7 @@ def test_offline_settings_refuse_to_publish(publisher: HuggingFacePublisher, pub
 
 
 def test_publish_refuses_repositories_of_other_weights(
-    publisher: HuggingFacePublisher, published: Path, tmp_path: Path
+    publisher: HuggingFaceMirrorPublisher, published: Path, tmp_path: Path
 ) -> None:
     plan: MirrorPlan = plan_for(publisher, published, make_weights(published / "model.onnx"))
     FakeApi.reset(existing_files=[".gitattributes", "README.md", "other.onnx"])

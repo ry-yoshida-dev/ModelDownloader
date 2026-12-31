@@ -7,9 +7,9 @@ from file_downloader import FileDownloader, HuggingFaceSource
 from hugging_face_account import HubSettings, RepositoryIdValidator
 from license_kit import IntendedUse, Obligation, UseAssessment, UsePolicy
 
-from ..errors import MirrorConflictError, UnfulfillableObligationError
-from ..model_weights import ModelWeights
-from .model_card_renderer import ModelCardRenderer
+from ...errors import MirrorConflictError, UnfulfillableObligationError
+from ...model_weights import ModelWeights
+from .card_renderer import MirrorCardRenderer
 from .plan import MirrorPlan
 
 if TYPE_CHECKING:
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, kw_only=True)
-class HuggingFacePublisher:
+class HuggingFaceMirrorPublisher:
     """
     Publishes byte-identical mirrors of model weights to Hugging Face model repositories, when their licenses permit.
 
@@ -122,7 +122,7 @@ class HuggingFacePublisher:
             repository_id=repository_id,
             license_file=license_file,
             notice_file=notice_file,
-            model_card=ModelCardRenderer.render(weights, assessment, is_notice_included=notice_file is not None),
+            model_card=MirrorCardRenderer.render(weights, assessment, is_notice_included=notice_file is not None),
             assessment=assessment,
         )
 

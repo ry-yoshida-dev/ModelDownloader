@@ -1,10 +1,10 @@
 from license_kit import LicenseDefinition, UseAssessment
 
-from ..model_weights import ModelWeights
-from .hugging_face_license_mapper import HuggingFaceLicenseMapper
+from ...model_weights import ModelWeights
+from .license_mapper import HuggingFaceLicenseMapper
 
 
-class ModelCardRenderer:
+class MirrorCardRenderer:
     """
     Renders the ``README.md`` of a mirror repository: origin, files and digests, license, and obligations.
     """
