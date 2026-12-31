@@ -47,11 +47,11 @@ def test_code_executing_formats() -> None:
     }
 
 
-def test_downloads_weights_and_companions(published: Path, file_downloader: FileDownloader) -> None:
-    weights: ModelWeights = make_weights(published / "model.onnx", companions=(published / "config.json",))
+def test_downloads_weights_and_additional_files(published: Path, file_downloader: FileDownloader) -> None:
+    weights: ModelWeights = make_weights(published / "model.onnx", additional_files=(published / "config.json",))
     downloaded: DownloadedModel = ModelDownloader(file_downloader=file_downloader).download(weights)
-    assert downloaded.path.read_bytes() == b"onnx graph bytes"
-    assert [path.name for path in downloaded.companion_paths] == ["config.json"]
+    assert downloaded.weights_path.read_bytes() == b"onnx graph bytes"
+    assert [path.name for path in downloaded.additional_file_paths] == ["config.json"]
 
 
 def test_permitted_weights_are_returned_with_their_license(published: Path, file_downloader: FileDownloader) -> None:
@@ -93,7 +93,7 @@ def test_weights_name_validation(published: Path, name: str) -> None:
 
 def test_weights_files_need_distinct_names(published: Path) -> None:
     with pytest.raises(ValueError, match="distinct file names"):
-        make_weights(published / "model.onnx", companions=(published / "model.onnx",))
+        make_weights(published / "model.onnx", additional_files=(published / "model.onnx",))
 
 
 def test_license_combines_the_weights_license_with_the_training_data(published: Path) -> None:

@@ -9,8 +9,17 @@ the API.
 
 ### Changed
 
+- **Breaking:** `ModelWeights.files` takes the remote files, the weight file first, or a `HubSnapshot`, in place of
+  `file`, `companions`, `snapshot` and `ModelWeights.from_hub_snapshot`. `ModelWeights.remote_files` lists every file to
+  download, as `files` did.
+- **Breaking:** `DownloadedModel.path` is `weights_path`, and `companion_paths` is `additional_file_paths`; the argument
+  `companions` of `ModelDownloader.resolve` is `additional_files`.
 - **Breaking:** `ModelCatalog.license_of` no longer refuses a revision for catalog weights; `ModelDownloader.resolve`,
   `locate` and `check_use` still do.
+
+### Removed
+
+- **Breaking:** `DownloadedModel.weights`. `ModelCatalog.get` gives the declaration of catalog weights.
 
 ## [0.7.0] - 2026-12-31
 

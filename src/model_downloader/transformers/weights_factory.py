@@ -76,9 +76,9 @@ class TransformersWeightsFactory:
         ]
         if unknown:
             raise ValueError(f"{self.owner}/{name} names files of no transformers checkpoint: {unknown}")
-        return ModelWeights.from_hub_snapshot(
+        return ModelWeights(
             name=name.lower(),
-            snapshot=HubSnapshot(repository_id=f"{self.owner}/{name}", revision=revision, files=files),
+            files=HubSnapshot(repository_id=f"{self.owner}/{name}", revision=revision, files=files),
             weight_format=WeightFormat.SAFETENSORS if paths[0].endswith(".safetensors") else WeightFormat.PICKLE,
             weights_license=self.weights_license,
             origin=self.origin,

@@ -8,14 +8,14 @@ serialization format, their licensing, and who published them. A `ModelWeights` 
 and mirror fallback. Before anything is downloaded, a `FormatPolicy` refuses formats that are not allowed, and an
 optional `license_kit.UsePolicy` refuses weights whose licenses do not permit the intended use. Pickled weights are allowed by
 default but scanned statically after download: a pickle importing anything outside an allowlist of tensor-rebuilding
-names is refused without ever being unpickled. Weights may carry companion files, such as configurations, downloaded
-alongside. Licenses are described with [License](https://github.com/ry-yoshida-dev/License): the license the weights
-are published under, combined with the terms of the datasets they were trained on. A `transformers` checkpoint, the
-files of one Hub repository revision, is declared as a `HubSnapshot` and downloaded into the snapshot folder that
-`from_pretrained` loads.
+names is refused without ever being unpickled. Weights may list the additional files needed
+to load them, such as configurations, downloaded alongside. Licenses are described with
+[License](https://github.com/ry-yoshida-dev/License): the license the weights are published under, combined with the
+terms of the datasets they were trained on. A `transformers` checkpoint, the files of one Hub repository revision, is
+declared as a `HubSnapshot` and downloaded into the snapshot folder that `from_pretrained` loads.
 
-Weights published only on servers that may disappear can be mirrored to Hugging Face with `HuggingFacePublisher`. It
-publishes only when the licensing permits redistribution and every obligation can be fulfilled by the mirror itself
+Weights published only on servers that may disappear can be mirrored to Hugging Face with
+`HuggingFacePublisher`. It publishes only when the licensing permits redistribution and every obligation can be fulfilled by the mirror itself
 (attribution, notices, keeping the terms), so licenses requiring source disclosure are refused. It uploads the
 unmodified files, the license text, any notice, and a model card crediting the origin in one commit, refuses
 repositories holding other files, and returns each mirror as a source pinned to that commit, to append to the same
@@ -45,13 +45,15 @@ from model_downloader import ModelWeights, WeightFormat
 
 RTMPOSE_M = ModelWeights(
     name="rtmpose-m-body7-256x192",
-    file=RemoteFile(
-        filename="rtmpose-m.zip",
-        sources=(
-            UrlSource("https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-m.zip"),
-            HuggingFaceSource(repository_id="owner/rtmpose-mirror", filename="rtmpose-m.zip"),
+    files=(
+        RemoteFile(
+            filename="rtmpose-m.zip",
+            sources=(
+                UrlSource("https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-m.zip"),
+                HuggingFaceSource(repository_id="owner/rtmpose-mirror", filename="rtmpose-m.zip"),
+            ),
+            sha256="...",
         ),
-        sha256="...",
     ),
     weight_format=WeightFormat.ONNX,
     weights_license=License.APACHE_2_0,
@@ -66,9 +68,9 @@ Declare a `transformers` checkpoint by its repository revision, naming them once
 ```python
 from model_downloader import HubSnapshot, SnapshotFile
 
-RT_DETR = ModelWeights.from_hub_snapshot(
+RT_DETR = ModelWeights(
     name="rtdetr-r18vd",
-    snapshot=HubSnapshot(
+    files=HubSnapshot(
         repository_id="PekingU/rtdetr_r18vd",
         revision="<commit hash>",
         files=(SnapshotFile(path="model.safetensors", sha256="..."), SnapshotFile(path="config.json", sha256="...")),

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from license_kit import UNDECLARED_LICENSE, LicenseExpression
 
 from .errors import UnknownModelError
+from .hub_snapshot import HubSnapshot
 from .model_weights import ModelWeights
 from .weights_settings import WeightsSettings
 
@@ -34,7 +35,9 @@ class ModelCatalog:
         by_key: dict[str, ModelWeights] = {}
         for weights in self.weights:
             keys: tuple[str, ...] = (
-                (weights.name,) if weights.snapshot is None else (weights.name, weights.snapshot.repository_id)
+                (weights.name, weights.files.repository_id)
+                if isinstance(weights.files, HubSnapshot)
+                else (weights.name,)
             )
             for key in keys:
                 if key in by_key:

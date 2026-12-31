@@ -49,13 +49,13 @@ def make_weights(
     weight_file: Path,
     license: LicenseExpression = License.APACHE_2_0,
     weight_format: WeightFormat = WeightFormat.ONNX,
-    companions: tuple[Path, ...] = (),
+    additional_files: tuple[Path, ...] = (),
     name: str = "tiny-model",
     training_datasets: tuple[DatasetTerms, ...] = (),
 ) -> ModelWeights:
     return ModelWeights(
         name=name,
-        file=local_file(weight_file),
+        files=tuple(local_file(path) for path in (weight_file, *additional_files)),
         weight_format=weight_format,
         weights_license=license,
         origin=WorkOrigin(
@@ -63,6 +63,5 @@ def make_weights(
             project_url="https://example.com/project",
             paper_url="https://arxiv.org/abs/0000.0000",
         ),
-        companions=tuple(local_file(path) for path in companions),
         training_datasets=training_datasets,
     )

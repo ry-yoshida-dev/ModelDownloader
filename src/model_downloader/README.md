@@ -9,7 +9,7 @@ policies, and mirroring them.
 
 | Component | Description |
 | --------- | ----------- |
-| [model_weights.py](./model_weights.py) | `ModelWeights`: name, remote file, companion files, format, weights license, training datasets, and origin of published weights, and their combined licensing. |
+| [model_weights.py](./model_weights.py) | `ModelWeights`: name, files, format, weights license, training datasets, and origin of published weights, and their combined licensing. |
 | [hub_snapshot.py](./hub_snapshot.py) | `HubSnapshot`: files of one Hugging Face repository revision, loaded together as a folder. |
 | [snapshot_file.py](./snapshot_file.py) | `SnapshotFile`: path in the repository, digest, and size of one file of a snapshot. |
 | [model_catalog.py](./model_catalog.py) | `ModelCatalog`: weights looked up by unique name, or by repository for snapshot weights; decides the license of declared and undeclared weights. |

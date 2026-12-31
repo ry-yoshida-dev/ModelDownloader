@@ -51,9 +51,8 @@ def downloader(file_downloader: FileDownloader) -> ModelDownloader:
 class TestResolve:
     def test_catalog_name_is_downloaded(self, catalog: ModelCatalog, downloader: ModelDownloader) -> None:
         downloaded: DownloadedModel = downloader.resolve(catalog, WeightsSettings(name="tiny-model"))
-        assert downloaded.path.read_bytes() == b"onnx graph bytes"
-        assert downloaded.directory == downloaded.path.parent
-        assert downloaded.weights is catalog.get("tiny-model")
+        assert downloaded.weights_path.read_bytes() == b"onnx graph bytes"
+        assert downloaded.directory == downloaded.weights_path.parent
         assert downloaded.license == License.APACHE_2_0
 
     def test_local_file_takes_the_license_of_the_settings(
@@ -62,12 +61,11 @@ class TestResolve:
         local: DownloadedModel = downloader.resolve(
             catalog,
             WeightsSettings(name=str(published / "model.onnx"), license=License.MIT),
-            companions=(str(published / "config.json"),),
+            additional_files=(str(published / "config.json"),),
         )
-        assert local.path == published / "model.onnx"
-        assert local.companion_paths == (published / "config.json",)
+        assert local.weights_path == published / "model.onnx"
+        assert local.additional_file_paths == (published / "config.json",)
         assert local.directory == published
-        assert local.weights is None
         assert local.license is License.MIT
 
     def test_undeclared_local_weights_are_refused_unless_unspecified_is_accepted(
@@ -92,16 +90,16 @@ class TestResolve:
     ) -> None:
         with pytest.raises(FileNotFoundError, match="neither"):
             downloader.resolve(catalog, WeightsSettings(name=str(published / "missing.onnx")))
-        with pytest.raises(FileNotFoundError, match="companions"):
+        with pytest.raises(FileNotFoundError, match="additional files"):
             downloader.resolve(
                 catalog,
                 WeightsSettings(name=str(published / "model.onnx"), license=License.MIT),
-                companions=(str(published / "x"),),
+                additional_files=(str(published / "x"),),
             )
         with pytest.raises(ValueError, match="declare their own"):
             downloader.resolve(catalog, WeightsSettings(name="tiny-model", license=License.MIT))
         with pytest.raises(ValueError, match="declare their own"):
-            downloader.resolve(catalog, WeightsSettings(name="tiny-model"), companions=("config.json",))
+            downloader.resolve(catalog, WeightsSettings(name="tiny-model"), additional_files=("config.json",))
         with pytest.raises(ValueError, match="transformers"):
             downloader.resolve(catalog, WeightsSettings(name="tiny-model", is_pickle_allowed=True))
 
@@ -146,22 +144,22 @@ class TestHubSnapshot:
 
     @pytest.fixture
     def weights(self, snapshot: HubSnapshot) -> ModelWeights:
-        return ModelWeights.from_hub_snapshot(
+        return ModelWeights(
             name="detector",
-            snapshot=snapshot,
+            files=snapshot,
             weight_format=WeightFormat.SAFETENSORS,
             weights_license=License.APACHE_2_0,
             origin=WorkOrigin(authors="Example Lab", project_url="https://example.com/project"),
         )
 
     def test_files_name_the_repository_and_revision_once(self, weights: ModelWeights) -> None:
-        assert [remote_file.filename for remote_file in weights.files] == ["model.safetensors", "config.json"]
-        assert {source.description for remote_file in weights.files for source in remote_file.sources} == {
+        assert [remote_file.filename for remote_file in weights.remote_files] == ["model.safetensors", "config.json"]
+        assert {source.description for remote_file in weights.remote_files for source in remote_file.sources} == {
             f"hf://Owner/detector/model.safetensors@{REVISION}",
             f"hf://Owner/detector/config.json@{REVISION}",
         }
-        with pytest.raises(ValueError, match="snapshot"):
-            replace(weights, companions=())
+        with pytest.raises(ValueError, match="at least the weight file"):
+            replace(weights, files=())
 
     def test_catalog_finds_snapshot_weights_by_repository(self, weights: ModelWeights) -> None:
         catalog: ModelCatalog = ModelCatalog((weights,))

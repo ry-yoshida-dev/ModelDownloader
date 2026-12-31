@@ -3,8 +3,6 @@ from pathlib import Path
 
 from license_kit import LicenseExpression
 
-from .model_weights import ModelWeights
-
 
 @dataclass(frozen=True, kw_only=True)
 class DownloadedModel:
@@ -13,22 +11,20 @@ class DownloadedModel:
 
     Attributes
     ----------
-    path : Path
+    weights_path : Path
         Local weight file, its archive member, or the folder of local weights given as a folder.
-    companion_paths : tuple[Path, ...]
-        Local companion files, in the order the weights list them.
+    additional_file_paths : tuple[Path, ...]
+        Files needed to load the model besides ``weights_path``, such as a ``config.json``, a Caffe prototxt, or the
+        remaining shards of split weights, in the order they were declared; empty when the weight file is enough.
     directory : Path
         Folder to load the weights from: the snapshot folder of weights declared from a `HubSnapshot`, which holds
         every file at its repository path, the folder of local weights given as a folder, otherwise the folder of
-        ``path``.
-    weights : ModelWeights | None
-        Declaration the files were downloaded from, or ``None`` for local weights.
+        ``weights_path``.
     license : LicenseExpression
         License of the weights with the terms of their training datasets, as `ModelCatalog.license_of` decides it.
     """
 
-    path: Path
-    companion_paths: tuple[Path, ...]
+    weights_path: Path
+    additional_file_paths: tuple[Path, ...]
     directory: Path
-    weights: ModelWeights | None
     license: LicenseExpression

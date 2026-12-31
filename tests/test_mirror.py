@@ -6,7 +6,7 @@ import huggingface_hub
 import pytest
 from conftest import make_weights
 from fake_api import FakeApi
-from file_downloader import FileDownloader, HuggingFaceSource
+from file_downloader import FileDownloader, HuggingFaceSource, RemoteFile
 from hugging_face_account import AccessToken, HubOfflineError, HubSettings
 from license_kit import DatasetTerms, License, LicenseDefinition, LicenseTerms, Permission, UseRestrictionError
 
@@ -44,12 +44,12 @@ def plan_for(publisher: HuggingFacePublisher, published: Path, weights: ModelWei
 
 
 def test_model_card_credits_origin_and_lists_files(publisher: HuggingFacePublisher, published: Path) -> None:
-    weights: ModelWeights = make_weights(published / "model.onnx", companions=(published / "config.json",))
+    weights: ModelWeights = make_weights(published / "model.onnx", additional_files=(published / "config.json",))
     plan: MirrorPlan = plan_for(publisher, published, weights)
     assert plan.model_card.startswith("---\nlicense: apache-2.0\n---")
     assert "\n# tiny-model\n" in plan.model_card
     assert "Example Lab" in plan.model_card and "https://example.com/project" in plan.model_card
-    for remote_file in weights.files:
+    for remote_file in weights.remote_files:
         assert remote_file.sha256 is not None and remote_file.sha256 in plan.model_card
     assert "`LICENSE` and `NOTICE`" in plan.model_card
 
@@ -113,10 +113,11 @@ def test_plan_validation(publisher: HuggingFacePublisher, published: Path) -> No
         publisher.plan(weights, "owner/bad--name", published / "LICENSE")
     with pytest.raises(ValueError, match="is not a file"):
         publisher.plan(weights, "me/tiny-model", published / "MISSING")
-    without_digest: ModelWeights = dataclasses.replace(weights, file=dataclasses.replace(weights.file, sha256=None))
+    undigested: RemoteFile = dataclasses.replace(weights.remote_files[0], sha256=None)
+    without_digest: ModelWeights = dataclasses.replace(weights, files=(undigested,))
     with pytest.raises(ValueError, match="sha256"):
         publisher.plan(without_digest, "me/tiny-model", published / "LICENSE")
-    with_license: ModelWeights = make_weights(published / "model.onnx", companions=(published / "LICENSE",))
+    with_license: ModelWeights = make_weights(published / "model.onnx", additional_files=(published / "LICENSE",))
     with pytest.raises(ValueError, match="replace by its own"):
         publisher.plan(with_license, "me/tiny-model", published / "NOTICE")
 
@@ -143,7 +144,7 @@ def test_unknown_and_combined_licenses_are_other() -> None:
 
 
 def test_publish_uploads_in_one_pinned_commit(publisher: HuggingFacePublisher, published: Path) -> None:
-    weights: ModelWeights = make_weights(published / "model.onnx", companions=(published / "config.json",))
+    weights: ModelWeights = make_weights(published / "model.onnx", additional_files=(published / "config.json",))
     mirrors = publisher.publish(plan_for(publisher, published, weights))
     assert mirrors == {
         name: HuggingFaceSource(repository_id="me/tiny-model", filename=name, revision="abc123")
