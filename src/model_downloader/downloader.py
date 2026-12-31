@@ -5,14 +5,11 @@ from file_downloader import FileDownloader
 from hugging_face_account import HubSettings
 from license_kit import LicenseExpression, UsePolicy
 
+from .catalog import ModelCatalog, WeightsSettings
 from .downloaded_model import DownloadedModel
 from .format_policy import FormatPolicy
-from .hub_snapshot import HubSnapshot
-from .model_catalog import ModelCatalog
-from .model_weights import ModelWeights
 from .transformers import TransformersLocation
-from .weight_format import WeightFormat
-from .weights_settings import WeightsSettings
+from .weights import HubSnapshot, ModelWeights, WeightFormat
 
 
 @dataclass(frozen=True, kw_only=True)

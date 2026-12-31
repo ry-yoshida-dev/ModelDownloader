@@ -3,10 +3,9 @@ from dataclasses import dataclass, field
 
 from license_kit import UNDECLARED_LICENSE, LicenseExpression
 
-from .errors import UnknownModelError
-from .hub_snapshot import HubSnapshot
-from .model_weights import ModelWeights
-from .weights_settings import WeightsSettings
+from ..errors import UnknownModelError
+from ..weights import HubSnapshot, ModelWeights
+from .settings import WeightsSettings
 
 
 @dataclass(frozen=True)

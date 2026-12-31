@@ -5,8 +5,8 @@ from typing import ClassVar
 from file_downloader import RemoteFile
 from license_kit import DatasetTerms, LicenseCombination, LicenseExpression, WorkOrigin
 
+from .format import WeightFormat
 from .hub_snapshot import HubSnapshot
-from .weight_format import WeightFormat
 
 
 @dataclass(frozen=True, kw_only=True)

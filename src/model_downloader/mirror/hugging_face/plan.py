@@ -3,7 +3,7 @@ from pathlib import Path
 
 from license_kit import UseAssessment
 
-from ...model_weights import ModelWeights
+from ...weights import ModelWeights
 
 
 @dataclass(frozen=True, kw_only=True)

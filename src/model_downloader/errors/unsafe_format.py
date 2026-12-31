@@ -1,4 +1,4 @@
-from ..weight_format import WeightFormat
+from ..weights import WeightFormat
 
 
 class UnsafeFormatError(Exception):

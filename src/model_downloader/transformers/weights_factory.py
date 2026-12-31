@@ -3,10 +3,7 @@ from dataclasses import dataclass
 from hugging_face_account import RepositoryIdValidator
 from license_kit import DatasetTerms, LicenseExpression, WorkOrigin
 
-from ..hub_snapshot import HubSnapshot
-from ..model_weights import ModelWeights
-from ..snapshot_file import SnapshotFile
-from ..weight_format import WeightFormat
+from ..weights import HubSnapshot, ModelWeights, SnapshotFile, WeightFormat
 from .file import TransformersFile
 
 

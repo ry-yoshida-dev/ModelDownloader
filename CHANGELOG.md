@@ -20,6 +20,8 @@ the API.
   Their modules are in `mirror/hugging_face/`.
 - **Breaking:** the package `pickle_scan` is `scan.pickle`; `PickleScanner` and `SafePickleGlobals` are still imported from
   `model_downloader`.
+- **Breaking:** the modules declaring weights are in the package `weights`, and those of the catalog and its settings in
+  `catalog`. Every class is still imported from `model_downloader`.
 
 ### Removed
 

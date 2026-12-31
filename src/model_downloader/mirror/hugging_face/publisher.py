@@ -8,7 +8,7 @@ from hugging_face_account import HubSettings, RepositoryIdValidator
 from license_kit import IntendedUse, Obligation, UseAssessment, UsePolicy
 
 from ...errors import MirrorConflictError, UnfulfillableObligationError
-from ...model_weights import ModelWeights
+from ...weights import ModelWeights
 from .card_renderer import MirrorCardRenderer
 from .plan import MirrorPlan
 

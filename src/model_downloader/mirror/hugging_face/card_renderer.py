@@ -1,6 +1,6 @@
 from license_kit import LicenseDefinition, UseAssessment
 
-from ...model_weights import ModelWeights
+from ...weights import ModelWeights
 from .license_mapper import HuggingFaceLicenseMapper
 
 
