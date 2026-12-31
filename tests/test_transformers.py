@@ -94,7 +94,8 @@ def test_other_checkpoints_are_checked_before_they_are_fetched(
     assert local.license is License.MIT
     with pytest.raises(ValueError, match="local folder"):
         ModelDownloader().locate(catalog, WeightsSettings(name=str(tmp_path), revision="main"))
-    monkeypatch.setenv("HOME", str(tmp_path.parent))
+    for variable in ("HOME", "USERPROFILE"):  # POSIX and Windows
+        monkeypatch.setenv(variable, str(tmp_path.parent))
     with pytest.raises(ValueError, match="local folder"):
         ModelDownloader().locate(catalog, WeightsSettings(name=f"~/{tmp_path.name}", revision="main"))
     remote: TransformersLocation = ModelDownloader().locate(
