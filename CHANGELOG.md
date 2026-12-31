@@ -18,6 +18,8 @@ the API.
   `locate` and `check_use` still do.
 - **Breaking:** `HuggingFacePublisher` is `HuggingFaceMirrorPublisher`, and `ModelCardRenderer` is `MirrorCardRenderer`.
   Their modules are in `mirror/hugging_face/`.
+- **Breaking:** the package `pickle_scan` is `scan.pickle`; `PickleScanner` and `SafePickleGlobals` are still imported from
+  `model_downloader`.
 
 ### Removed
 

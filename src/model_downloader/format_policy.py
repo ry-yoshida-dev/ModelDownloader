@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .errors import UnsafeFormatError
 from .model_weights import ModelWeights
-from .pickle_scan import PickleScanner
+from .scan import PickleScanner
 from .weight_format import WeightFormat
 
 

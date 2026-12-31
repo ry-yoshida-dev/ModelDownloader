@@ -12,7 +12,7 @@ from .hub_snapshot import HubSnapshot
 from .mirror import HuggingFaceLicenseMapper, HuggingFaceMirrorPublisher, MirrorCardRenderer, MirrorPlan
 from .model_catalog import ModelCatalog
 from .model_weights import ModelWeights
-from .pickle_scan import PickleScanner, SafePickleGlobals
+from .scan import PickleScanner, SafePickleGlobals
 from .snapshot_file import SnapshotFile
 from .transformers import TransformersFile, TransformersLocation, TransformersWeightsFactory
 from .weight_format import WeightFormat
