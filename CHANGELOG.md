@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** `ModelWeights.files` takes the remote files, the weight file first, or a `HubSnapshot`, in place of
