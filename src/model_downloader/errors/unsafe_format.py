@@ -14,16 +14,6 @@ class UnsafeFormatError(Exception):
     """
 
     def __init__(self, weights_name: str, weight_format: WeightFormat) -> None:
-        """
-        Describe the refused format.
-
-        Parameters
-        ----------
-        weights_name : str
-            Name of the weights refused.
-        weight_format : WeightFormat
-            Their format.
-        """
         super().__init__(
             f"{weights_name} is in the {weight_format.value} format, which the usage policy does not allow."
         )
