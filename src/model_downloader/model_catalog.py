@@ -84,12 +84,12 @@ class ModelCatalog:
         Raises
         ------
         ValueError
-            If the settings declare a license or a revision for catalog weights, which have their own.
+            If the settings declare a license for catalog weights, which have their own.
         """
         if settings.name not in self:
             return UNDECLARED_LICENSE if settings.license is None else settings.license
-        if settings.license is not None or settings.revision is not None:
-            raise ValueError(f"{settings.name} is catalog weights, which declare their own license and revision.")
+        if settings.license is not None:
+            raise ValueError(f"{settings.name} is catalog weights, which declare their own license.")
         return self.get(settings.name).license
 
     @property

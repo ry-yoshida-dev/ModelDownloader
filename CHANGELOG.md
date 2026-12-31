@@ -7,6 +7,11 @@ the API.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `ModelCatalog.license_of` no longer refuses a revision for catalog weights; `ModelDownloader.resolve`,
+  `locate` and `check_use` still do.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

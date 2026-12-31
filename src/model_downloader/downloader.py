@@ -222,6 +222,8 @@ class ModelDownloader:
         license_kit.UseRestrictionError
             If the license does not permit the intended use.
         """
+        if settings.revision is not None and settings.name in catalog:
+            raise ValueError(f"{settings.name} is catalog weights, which declare their own revision.")
         license: LicenseExpression = catalog.license_of(settings)
         self._check(license, settings.name)
         return license

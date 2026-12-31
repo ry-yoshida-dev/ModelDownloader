@@ -118,6 +118,8 @@ class TestCheckUse:
     ) -> None:
         settings: WeightsSettings = WeightsSettings(name="served-model", license=License.APACHE_2_0)
         assert downloader.check_use(catalog, settings) is License.APACHE_2_0
+        with pytest.raises(ValueError, match="declare their own revision"):
+            downloader.check_use(catalog, WeightsSettings(name="tiny-model", revision="main"))
         with pytest.raises(UseRestrictionError, match="served-model"):
             downloader.check_use(catalog, replace(settings, license=None))
         assert ModelDownloader().check_use(catalog, replace(settings, license=None)) is UNDECLARED_LICENSE
