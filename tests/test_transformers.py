@@ -6,6 +6,7 @@ from test_resolve import CONFIG, PRIVATE_USE, REVISION, WEIGHTS, digest
 
 from model_downloader import (
     DownloadedModel,
+    HubSnapshot,
     ModelCatalog,
     ModelDownloader,
     ModelWeights,
@@ -36,7 +37,7 @@ def catalog() -> ModelCatalog:
 def test_publisher_declares_a_pinned_snapshot(catalog: ModelCatalog) -> None:
     weights: ModelWeights = catalog.get("owner/tiny")
     assert weights.name == "tiny"
-    assert weights.snapshot is not None and weights.snapshot.revision == REVISION
+    assert isinstance(weights.files, HubSnapshot) and weights.files.revision == REVISION
 
 
 def test_publisher_declares_sharded_and_pickled_weights() -> None:
@@ -64,10 +65,9 @@ def test_catalog_checkpoint_loads_from_its_downloaded_folder(
 ) -> None:
     def download(_: ModelDownloader, weights: ModelWeights) -> DownloadedModel:
         return DownloadedModel(
-            path=tmp_path / "model.safetensors",
-            companion_paths=(),
+            weights_path=tmp_path / "model.safetensors",
+            additional_file_paths=(),
             directory=tmp_path,
-            weights=weights,
             license=weights.license,
         )
 
@@ -94,7 +94,8 @@ def test_other_checkpoints_are_checked_before_they_are_fetched(
     assert local.license is License.MIT
     with pytest.raises(ValueError, match="local folder"):
         ModelDownloader().locate(catalog, WeightsSettings(name=str(tmp_path), revision="main"))
-    monkeypatch.setenv("HOME", str(tmp_path.parent))
+    for variable in ("HOME", "USERPROFILE"):  # POSIX and Windows
+        monkeypatch.setenv(variable, str(tmp_path.parent))
     with pytest.raises(ValueError, match="local folder"):
         ModelDownloader().locate(catalog, WeightsSettings(name=f"~/{tmp_path.name}", revision="main"))
     remote: TransformersLocation = ModelDownloader().locate(

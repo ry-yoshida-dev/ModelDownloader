@@ -9,7 +9,7 @@ from io import BufferedReader
 from pathlib import Path
 from typing import IO, ClassVar
 
-from ..errors import UnsafePickleError
+from ...errors import UnsafePickleError
 from .safe_globals import SafePickleGlobals
 
 

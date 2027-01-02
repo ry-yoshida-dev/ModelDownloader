@@ -7,9 +7,9 @@ from file_downloader import FileDownloader, HuggingFaceSource
 from hugging_face_account import HubSettings, RepositoryIdValidator
 from license_kit import IntendedUse, Obligation, UseAssessment, UsePolicy
 
-from ..errors import MirrorConflictError, UnfulfillableObligationError
-from ..model_weights import ModelWeights
-from .model_card_renderer import ModelCardRenderer
+from ...errors import MirrorConflictError, UnfulfillableObligationError
+from ...weights import ModelWeights
+from .card_renderer import MirrorCardRenderer
 from .plan import MirrorPlan
 
 if TYPE_CHECKING:
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, kw_only=True)
-class HuggingFacePublisher:
+class HuggingFaceMirrorPublisher:
     """
     Publishes byte-identical mirrors of model weights to Hugging Face model repositories, when their licenses permit.
 
@@ -97,10 +97,10 @@ class HuggingFacePublisher:
             If redistribution brings obligations into effect that a mirror cannot fulfill.
         """
         RepositoryIdValidator.validate(repository_id)
-        undigested: list[str] = [f.filename for f in weights.files if f.sha256 is None]
+        undigested: list[str] = [f.filename for f in weights.remote_files if f.sha256 is None]
         if undigested:
             raise ValueError(f"{weights.name} has files without sha256 digests, so a mirror could not be verified.")
-        reserved: list[str] = [f.filename for f in weights.files if f.filename in self.METADATA_FILES]
+        reserved: list[str] = [f.filename for f in weights.remote_files if f.filename in self.METADATA_FILES]
         if reserved:
             raise ValueError(f"{weights.name} has files the mirror would replace by its own: {reserved}")
         for path in (license_file, notice_file):
@@ -122,7 +122,7 @@ class HuggingFacePublisher:
             repository_id=repository_id,
             license_file=license_file,
             notice_file=notice_file,
-            model_card=ModelCardRenderer.render(weights, assessment, is_notice_included=notice_file is not None),
+            model_card=MirrorCardRenderer.render(weights, assessment, is_notice_included=notice_file is not None),
             assessment=assessment,
         )
 
@@ -157,7 +157,7 @@ class HuggingFacePublisher:
         weights: ModelWeights = checked.weights
         local_files: dict[str, Path] = {
             remote_file.filename: self.file_downloader.download_without_extraction(remote_file)
-            for remote_file in weights.files
+            for remote_file in weights.remote_files
         }
         from huggingface_hub import CommitOperationAdd
         from huggingface_hub.errors import RepositoryNotFoundError
@@ -189,7 +189,7 @@ class HuggingFacePublisher:
         }
 
     def _check_conflicts(self, api: "HfApi", plan: MirrorPlan, existing: set[str]) -> None:
-        foreign: set[str] = existing - self.METADATA_FILES - {f.filename for f in plan.weights.files}
+        foreign: set[str] = existing - self.METADATA_FILES - {f.filename for f in plan.weights.remote_files}
         if foreign:
             raise MirrorConflictError(f"{plan.repository_id} holds files of other weights: {sorted(foreign)}")
         if "README.md" not in existing:

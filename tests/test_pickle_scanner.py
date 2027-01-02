@@ -94,7 +94,7 @@ def test_every_pickled_shard_is_scanned(tmp_path: Path, file_downloader: FileDow
     malicious: Path = tmp_path / "pytorch_model-00002-of-00002.bin"
     benign.write_bytes(pickle.dumps({"weight": [1.0, 2.0]}))
     malicious.write_bytes(pickle.dumps(Payload()))
-    weights: ModelWeights = make_weights(benign, weight_format=WeightFormat.PICKLE, companions=(malicious,))
+    weights: ModelWeights = make_weights(benign, weight_format=WeightFormat.PICKLE, additional_files=(malicious,))
     with pytest.raises(UnsafePickleError):
         ModelDownloader(file_downloader=file_downloader).download(weights)
 

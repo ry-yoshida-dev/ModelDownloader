@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -29,7 +30,7 @@ class HubSnapshot:
     ------
     ValueError
         If ``repository_id`` breaks the Hub's rules, ``revision`` is blank, ``files`` is empty, or two files share a
-        path or a file name.
+        path or the name they are cached under.
     """
 
     repository_id: str
@@ -42,9 +43,16 @@ class HubSnapshot:
             raise ValueError("revision must not be blank.")
         if not self.files:
             raise ValueError("files must contain at least the weight file.")
-        names: list[str] = [PurePosixPath(snapshot_file.path).name for snapshot_file in self.files]
+        names: tuple[str, ...] = self._cached_names
         if len(set(names)) != len(names):
-            raise ValueError(f"files of {self.repository_id} must have distinct file names. got {names}")
+            raise ValueError(f"files of {self.repository_id} must have distinct paths. got {names}")
+
+    @property
+    def _cached_names(self) -> tuple[str, ...]:
+        # Folders of one repository may hold files of the same name, such as the tokenizers of two networks.
+        paths: list[PurePosixPath] = [PurePosixPath(snapshot_file.path) for snapshot_file in self.files]
+        counts: Counter[str] = Counter(path.name for path in paths)
+        return tuple(path.name if counts[path.name] == 1 else "--".join(path.parts) for path in paths)
 
     @property
     def remote_files(self) -> tuple[RemoteFile, ...]:
@@ -54,11 +62,12 @@ class HubSnapshot:
         Returns
         -------
         tuple[RemoteFile, ...]
-            One remote file per snapshot file, cached under the file name of its path, the weight file first.
+            One remote file per snapshot file, the weight file first, cached under the file name of its path, or under
+            the whole path joined with ``--`` where files in several folders share a name.
         """
         return tuple(
             RemoteFile(
-                filename=PurePosixPath(snapshot_file.path).name,
+                filename=name,
                 sources=(
                     HuggingFaceSource(
                         repository_id=self.repository_id, filename=snapshot_file.path, revision=self.revision
@@ -67,7 +76,7 @@ class HubSnapshot:
                 sha256=snapshot_file.sha256,
                 size_bytes=snapshot_file.size_bytes,
             )
-            for snapshot_file in self.files
+            for snapshot_file, name in zip(self.files, self._cached_names, strict=True)
         )
 
     def folder(self, paths: tuple[Path, ...]) -> Path:

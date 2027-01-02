@@ -2,9 +2,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .errors import UnsafeFormatError
-from .model_weights import ModelWeights
-from .pickle_scan import PickleScanner
-from .weight_format import WeightFormat
+from .scan import PickleScanner
+from .weights import ModelWeights, WeightFormat
 
 
 @dataclass(frozen=True, kw_only=True)

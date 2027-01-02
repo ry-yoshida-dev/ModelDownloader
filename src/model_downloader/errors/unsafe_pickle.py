@@ -2,7 +2,7 @@ class UnsafePickleError(Exception):
     """
     A pickled checkpoint imports names outside the allowlist, or cannot be parsed.
 
-    Loading such a checkpoint could run code.
+    Loading such a checkpoint could run code. The message tells the ``reason`` the pickle was refused for.
 
     Attributes
     ----------
@@ -13,18 +13,6 @@ class UnsafePickleError(Exception):
     """
 
     def __init__(self, weights_name: str, refused_globals: frozenset[str], reason: str) -> None:
-        """
-        Describe the refused pickle.
-
-        Parameters
-        ----------
-        weights_name : str
-            Name of the weights refused.
-        refused_globals : frozenset[str]
-            Imports that are not allowed.
-        reason : str
-            Why the pickle is refused.
-        """
         listed: str = f": {', '.join(sorted(refused_globals))}" if refused_globals else ""
         super().__init__(f"{weights_name} was refused because {reason}{listed}.")
         self.weights_name: str = weights_name

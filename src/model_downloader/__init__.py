@@ -1,3 +1,4 @@
+from .catalog import ModelCatalog, WeightsSettings
 from .downloaded_model import DownloadedModel
 from .downloader import ModelDownloader
 from .errors import (
@@ -8,25 +9,20 @@ from .errors import (
     UnsafePickleError,
 )
 from .format_policy import FormatPolicy
-from .hub_snapshot import HubSnapshot
-from .mirror import HuggingFaceLicenseMapper, HuggingFacePublisher, MirrorPlan, ModelCardRenderer
-from .model_catalog import ModelCatalog
-from .model_weights import ModelWeights
-from .pickle_scan import PickleScanner, SafePickleGlobals
-from .snapshot_file import SnapshotFile
+from .mirror import HuggingFaceLicenseMapper, HuggingFaceMirrorPublisher, MirrorCardRenderer, MirrorPlan
+from .scan import PickleScanner, SafePickleGlobals
 from .transformers import TransformersFile, TransformersLocation, TransformersWeightsFactory
-from .weight_format import WeightFormat
-from .weights_settings import WeightsSettings
+from .weights import HubSnapshot, ModelWeights, SnapshotFile, WeightFormat
 
 __all__: list[str] = [
     "DownloadedModel",
     "FormatPolicy",
     "HubSnapshot",
     "HuggingFaceLicenseMapper",
-    "HuggingFacePublisher",
+    "HuggingFaceMirrorPublisher",
+    "MirrorCardRenderer",
     "MirrorConflictError",
     "MirrorPlan",
-    "ModelCardRenderer",
     "ModelCatalog",
     "ModelDownloader",
     "ModelWeights",

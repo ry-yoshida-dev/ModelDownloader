@@ -1,10 +1,10 @@
 from license_kit import LicenseDefinition, UseAssessment
 
-from ..model_weights import ModelWeights
-from .hugging_face_license_mapper import HuggingFaceLicenseMapper
+from ...weights import ModelWeights
+from .license_mapper import HuggingFaceLicenseMapper
 
 
-class ModelCardRenderer:
+class MirrorCardRenderer:
     """
     Renders the ``README.md`` of a mirror repository: origin, files and digests, license, and obligations.
     """
@@ -39,7 +39,7 @@ class ModelCardRenderer:
         if weights.origin.paper_url is not None:
             lines += [f"Paper: <{weights.origin.paper_url}>", ""]
         lines += ["## Files", "", "| File | sha256 | Original sources |", "| --- | --- | --- |"]
-        for remote_file in weights.files:
+        for remote_file in weights.remote_files:
             sources: str = "<br>".join(f"<{source.description}>" for source in remote_file.sources)
             lines.append(f"| `{remote_file.filename}` | `{remote_file.sha256}` | {sources} |")
         lines += ["", f"The weights are in the {weights.weight_format.value} format.", ""]

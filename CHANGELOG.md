@@ -7,6 +7,34 @@ the API.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Changed
+
+- **Breaking:** `ModelWeights.files` takes the remote files, the weight file first, or a `HubSnapshot`, in place of
+  `file`, `companions`, `snapshot` and `ModelWeights.from_hub_snapshot`. `ModelWeights.remote_files` lists every file to
+  download, as `files` did.
+- **Breaking:** `DownloadedModel.path` is `weights_path`, and `companion_paths` is `additional_file_paths`; the argument
+  `companions` of `ModelDownloader.resolve` is `additional_files`.
+- **Breaking:** `ModelCatalog.license_of` no longer refuses a revision for catalog weights; `ModelDownloader.resolve`,
+  `locate` and `check_use` still do.
+- **Breaking:** `HuggingFacePublisher` is `HuggingFaceMirrorPublisher`, and `ModelCardRenderer` is `MirrorCardRenderer`.
+  Their modules are in `mirror/hugging_face/`.
+- **Breaking:** the package `pickle_scan` is `scan.pickle`; `PickleScanner` and `SafePickleGlobals` are still imported from
+  `model_downloader`.
+- **Breaking:** the modules declaring weights are in the package `weights`, and those of the catalog and its settings in
+  `catalog`. Every class is still imported from `model_downloader`.
+
+### Removed
+
+- **Breaking:** `DownloadedModel.weights`. `ModelCatalog.get` gives the declaration of catalog weights.
+
+## [0.7.0] - 2026-12-31
+
+### Added
+
+- A `HubSnapshot` may hold files of the same name in several folders, such as the tokenizers of two networks.
+
 ## [0.6.0] - 2026-12-29
 
 ### Security

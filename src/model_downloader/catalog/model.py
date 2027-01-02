@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 
 from license_kit import UNDECLARED_LICENSE, LicenseExpression
 
-from .errors import UnknownModelError
-from .model_weights import ModelWeights
-from .weights_settings import WeightsSettings
+from ..errors import UnknownModelError
+from ..weights import HubSnapshot, ModelWeights
+from .settings import WeightsSettings
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,9 @@ class ModelCatalog:
         by_key: dict[str, ModelWeights] = {}
         for weights in self.weights:
             keys: tuple[str, ...] = (
-                (weights.name,) if weights.snapshot is None else (weights.name, weights.snapshot.repository_id)
+                (weights.name, weights.files.repository_id)
+                if isinstance(weights.files, HubSnapshot)
+                else (weights.name,)
             )
             for key in keys:
                 if key in by_key:
@@ -84,12 +86,12 @@ class ModelCatalog:
         Raises
         ------
         ValueError
-            If the settings declare a license or a revision for catalog weights, which have their own.
+            If the settings declare a license for catalog weights, which have their own.
         """
         if settings.name not in self:
             return UNDECLARED_LICENSE if settings.license is None else settings.license
-        if settings.license is not None or settings.revision is not None:
-            raise ValueError(f"{settings.name} is catalog weights, which declare their own license and revision.")
+        if settings.license is not None:
+            raise ValueError(f"{settings.name} is catalog weights, which declare their own license.")
         return self.get(settings.name).license
 
     @property
