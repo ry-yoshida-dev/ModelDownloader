@@ -214,7 +214,7 @@ class ModelDownloader:
         Returns
         -------
         LicenseExpression
-            License of the weights; `license_kit.UseAssessment.of` lists what a use of them requires.
+            License of the weights; `license_kit.UseAssessment.assess` lists what a use of them requires.
 
         Raises
         ------

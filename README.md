@@ -116,7 +116,7 @@ downloader = replace(
 )
 downloaded = downloader.resolve(CATALOG, WeightsSettings(name="rtdetr-r18vd"))
 model = AutoModelForObjectDetection.from_pretrained(downloaded.directory)  # no request: the verified snapshot folder
-for requirement in UseAssessment.of(downloaded.license, use).requirements:
+for requirement in UseAssessment.assess(downloaded.license, use).requirements:
     print(requirement.obligation)  # e.g. attribution to fulfill
 local = downloader.resolve(CATALOG, WeightsSettings(name="/models/my-detector", license=License.MIT))
 served = downloader.check_use(CATALOG, WeightsSettings(name="rtmpose-m-body7-256x192"))  # downloads nothing
